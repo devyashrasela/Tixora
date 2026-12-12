@@ -132,6 +132,7 @@ class EventService:
     def add_seats(self, event_id: UUID, seats: int) -> Event:
         """Atomically add seats to an event."""
         event = self._event_repo.add_seats(event_id, seats, self._clock.now())
-        assert event is not None
+        if event is None:
+            raise NotFoundError("Event not found", code="NOT_FOUND")
         self._db.commit()
         return event
