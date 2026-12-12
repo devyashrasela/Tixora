@@ -408,3 +408,26 @@ def test_delete_missing_event_returns_404(
 
     assert response.status_code == 404
     assert response.json()["code"] == "NOT_FOUND"
+
+
+def test_delete_event_with_bookings_returns_409(
+    client: TestClient,
+    admin_token: str,
+    user_token: str,
+    event_factory: Callable[..., Event],
+) -> None:
+    event = event_factory(event_code="DEL-BOOKED-1", seats_available=10)
+    book_resp = client.post(
+        f"/api/events/{event.id}/book",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"tickets": 1},
+    )
+    assert book_resp.status_code == 201
+
+    response = client.delete(
+        f"/api/events/{event.id}",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "EVENT_HAS_BOOKINGS"
