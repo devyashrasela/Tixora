@@ -15,7 +15,6 @@ def _parse_allowed_origins() -> list[str]:
     raw = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173")
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
-
 app = FastAPI()
 
 app.add_middleware(
@@ -26,11 +25,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 app.include_router(auth_router)
 app.include_router(events_router)
 app.include_router(bookings_router)
-
 
 @app.exception_handler(AppError)
 def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
