@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status
 
-from app.api.deps import get_current_user, get_event_service
+from app.api.deps import get_event_service, require_admin
 from app.models.user import User
 from app.schemas.event import EventCreate, EventResponse
 from app.services.event_service import EventService
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api/events", tags=["Events"])
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
 def create_event(
     data: EventCreate,
-    _user: User = Depends(get_current_user),
+    _admin: User = Depends(require_admin),
     event_service: EventService = Depends(get_event_service),
 ) -> EventResponse:
     """Create a new event."""
