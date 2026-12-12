@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
+import pytest
 
 from app.models.event import Event, EventCategory
 
@@ -101,3 +102,27 @@ def test_search_by_inclusive_date_range(
         on_start.event_code,
         on_end.event_code,
     ]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"date_from": "2026-12-20T10:00:00"},
+        {"date_to": "2026-12-25T10:00:00"},
+        {
+            "date_from": "2026-12-25T10:00:00+00:00",
+            "date_to": "2026-12-20T10:00:00+00:00",
+        },
+    ],
+)
+def test_search_rejects_naive_or_inverted_dates(
+    client: TestClient, user_token: str, params: dict[str, str]
+) -> None:
+    response = client.get(
+        "/api/events/search",
+        params=params,
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
