@@ -1,4 +1,4 @@
-import { CheckCircle2, AlertCircle, X } from "lucide-react";
+import { X } from "lucide-react";
 
 export default function Toast({ message, type = "success", onDismiss }) {
   if (!message) return null;
@@ -7,26 +7,19 @@ export default function Toast({ message, type = "success", onDismiss }) {
   return (
     <div
       role="status"
-      className={`fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium shadow-2xl ${
-        isError
-          ? "border-rose-400/40 bg-rose-950/90 text-rose-100"
-          : "border-emerald-400/40 bg-emerald-950/90 text-emerald-100"
+      className={`fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold text-white shadow-xl ${
+        isError ? "bg-rose-700" : "bg-ink"
       }`}
     >
-      {isError ? (
-        <AlertCircle className="h-5 w-5 shrink-0 text-rose-300" />
-      ) : (
-        <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-300" />
-      )}
-      <span className="flex-1">{message}</span>
+      <span>{message}</span>
       {onDismiss && (
         <button
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className="rounded-pill p-1 text-white/70 hover:bg-white/10 hover:text-white"
+          className="rounded-full p-0.5 text-white/75 hover:bg-white/15 hover:text-white"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
     </div>
