@@ -1,7 +1,10 @@
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
+
+from app.models.event import Event
 
 
 def _future_iso(days: int = 7) -> str:
@@ -182,3 +185,20 @@ def test_list_events_requires_auth(client: TestClient) -> None:
 
     assert response.status_code == 401
     assert response.json()["code"] == "NOT_AUTHENTICATED"
+
+
+def test_list_events_excludes_past_events(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    now = datetime.now(UTC)
+    event_factory(event_code="PAST-1", starts_at=now - timedelta(hours=1))
+    future = event_factory(event_code="FUT-1", starts_at=now + timedelta(hours=2))
+
+    response = client.get(
+        "/api/events",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    codes = [item["event_code"] for item in response.json()]
+    assert codes == [future.event_code]

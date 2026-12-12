@@ -1,7 +1,8 @@
 import os
 import uuid
 from collections.abc import Callable, Generator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import assert_test_database_url, get_settings, normalize_database_url
 from app.core.security import create_access_token, hash_password
+from app.models.event import Event, EventCategory
 from app.models.user import User, UserRole
 
 load_dotenv()
@@ -122,3 +124,35 @@ def user_token(user_factory: Callable[..., User]) -> str:
 def admin_token(user_factory: Callable[..., User]) -> str:
     admin = user_factory(role=UserRole.ADMIN)
     return _make_token_for(admin)
+
+
+@pytest.fixture()
+def event_factory(db_session: Session) -> Callable[..., Event]:
+    def _create_event(
+        *,
+        event_code: str | None = None,
+        name: str = "Sample Event",
+        venue: str = "Main Hall",
+        category: EventCategory = EventCategory.CONCERT,
+        starts_at: datetime | None = None,
+        ticket_price: Decimal = Decimal("50.00"),
+        seats_available: int = 100,
+    ) -> Event:
+        now = datetime.now(UTC)
+        event = Event(
+            event_code=(event_code or f"EVT-{uuid.uuid4().hex[:6]}").upper(),
+            name=name,
+            venue=venue,
+            category=category,
+            starts_at=starts_at or (now + timedelta(days=5)),
+            ticket_price=ticket_price,
+            seats_available=seats_available,
+            created_at=now,
+            updated_at=now,
+        )
+        db_session.add(event)
+        db_session.commit()
+        db_session.refresh(event)
+        return event
+
+    return _create_event
