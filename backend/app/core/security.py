@@ -26,3 +26,22 @@ def create_access_token(
     exp = int((now + timedelta(minutes=expires_minutes)).timestamp())
     payload = {"sub": subject, "exp": exp}
     return jwt.encode(payload, secret, algorithm=algorithm)
+
+
+def decode_access_token(
+    token: str,
+    now: datetime,
+    secret: str,
+    algorithm: str = "HS256",
+) -> str:
+    """Decode and validate a JWT using the injected clock, returning its 'sub'."""
+    payload = jwt.decode(
+        token,
+        secret,
+        algorithms=[algorithm],
+        options={"verify_exp": False, "require": ["sub", "exp"]},
+    )
+    exp = payload["exp"]
+    if not isinstance(exp, (int, float)) or int(exp) <= int(now.timestamp()):
+        raise jwt.ExpiredSignatureError("Token has expired")
+    return str(payload["sub"])

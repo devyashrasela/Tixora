@@ -1,11 +1,20 @@
+from uuid import UUID
+
+import jwt
 from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.clock import Clock, SystemClock
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.security import decode_access_token
+from app.exceptions import UnauthorizedError
+from app.models.user import User
 from app.repositories.user_repo import UserRepository
 from app.services.auth_service import AuthService
+
+_bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_clock() -> Clock:
@@ -36,6 +45,28 @@ def get_auth_service(
     )
 
 
-def get_current_user():
-    """Return the authenticated user from the Bearer JWT."""
-    return None
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+    user_repo: UserRepository = Depends(get_user_repo),
+    clock: Clock = Depends(get_clock),
+) -> User:
+    """Validate Bearer JWT and load the current User (and role) from the database."""
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise UnauthorizedError("Not authenticated", code="NOT_AUTHENTICATED")
+
+    settings = get_settings()
+    try:
+        subject = decode_access_token(
+            credentials.credentials,
+            now=clock.now(),
+            secret=settings.jwt_secret,
+            algorithm=settings.jwt_algorithm,
+        )
+        user_id = UUID(subject)
+    except (jwt.PyJWTError, ValueError) as exc:
+        raise UnauthorizedError("Invalid or expired token", code="NOT_AUTHENTICATED") from exc
+
+    user = user_repo.get_by_id(user_id)
+    if user is None:
+        raise UnauthorizedError("User not found", code="NOT_AUTHENTICATED")
+    return user
