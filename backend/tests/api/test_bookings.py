@@ -2,6 +2,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -99,3 +100,22 @@ def test_price_update_does_not_alter_existing_booking_total_price(
         select(Booking).where(Booking.id == booking_id)
     ).scalar_one()
     assert booking.total_price == Decimal("50.00")
+
+
+@pytest.mark.parametrize("bad_tickets", [2.5, "2", 2.0, True, 0, -1])
+def test_reject_invalid_ticket_counts(
+    client: TestClient,
+    user_token: str,
+    event_factory: Callable[..., Event],
+    bad_tickets: object,
+) -> None:
+    event = event_factory(event_code="VAL-1", seats_available=10)
+
+    response = client.post(
+        f"/api/events/{event.id}/book",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"tickets": bad_tickets},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
