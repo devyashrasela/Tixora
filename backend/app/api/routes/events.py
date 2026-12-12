@@ -51,7 +51,7 @@ def update_event(
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_event(
     event_id: UUID,
-    _user: User = Depends(get_current_user),
+    _admin: User = Depends(require_admin),
     event_service: EventService = Depends(get_event_service),
 ) -> None:
     """Delete an event."""
