@@ -368,3 +368,17 @@ def test_update_event_rejects_duplicate_event_code(
 
     assert response.status_code == 409
     assert response.json()["code"] == "EVENT_CODE_EXISTS"
+
+
+def test_admin_can_delete_event(
+    client: TestClient, admin_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event = event_factory(event_code="DEL-1")
+
+    response = client.delete(
+        f"/api/events/{event.id}",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+
+    assert response.status_code == 204
+    assert response.content == b""
