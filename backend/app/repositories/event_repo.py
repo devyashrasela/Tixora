@@ -32,6 +32,8 @@ class EventRepository:
         q: str | None = None,
         venue: str | None = None,
         category: EventCategory | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
     ) -> list[Event]:
         stmt = select(Event).where(Event.starts_at > now)
         if q is not None and q.strip():
@@ -40,6 +42,10 @@ class EventRepository:
             stmt = stmt.where(Event.venue.ilike(f"%{venue.strip()}%"))
         if category is not None:
             stmt = stmt.where(Event.category == category)
+        if date_from is not None:
+            stmt = stmt.where(Event.starts_at >= date_from)
+        if date_to is not None:
+            stmt = stmt.where(Event.starts_at <= date_to)
         stmt = stmt.order_by(Event.starts_at.asc())
         return list(self._db.execute(stmt).scalars().all())
 

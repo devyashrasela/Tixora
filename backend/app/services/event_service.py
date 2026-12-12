@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
@@ -55,6 +56,8 @@ class EventService:
         q: str | None = None,
         venue: str | None = None,
         category: EventCategory | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
     ) -> list[Event]:
         """Search upcoming events."""
         return self._event_repo.search(
@@ -62,6 +65,8 @@ class EventService:
             q=q,
             venue=venue,
             category=category,
+            date_from=date_from,
+            date_to=date_to,
         )
 
     def update_event(self, event_id: UUID, data: EventUpdate) -> Event:

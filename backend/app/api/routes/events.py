@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
@@ -29,13 +30,21 @@ def search_events(
     q: str | None = None,
     venue: str | None = None,
     category: EventCategory | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
     _user: User = Depends(get_current_user),
     event_service: EventService = Depends(get_event_service),
     clock: Clock = Depends(get_clock),
 ) -> list[EventResponse]:
     """Search upcoming events."""
     now = clock.now()
-    events = event_service.search_events(q=q, venue=venue, category=category)
+    events = event_service.search_events(
+        q=q,
+        venue=venue,
+        category=category,
+        date_from=date_from,
+        date_to=date_to,
+    )
     return [EventResponse.from_event(event, now) for event in events]
 
 
