@@ -105,3 +105,24 @@ def test_create_event_rejects_invalid_payloads(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_create_event_rejects_seats_over_1_000_000(
+    client: TestClient, admin_token: str
+) -> None:
+    response = client.post(
+        "/api/events",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={
+            "event_code": "CONF-2026",
+            "name": "PyCon India",
+            "venue": "Bengaluru",
+            "category": "conference",
+            "starts_at": _future_iso(10),
+            "ticket_price": "99.99",
+            "seats_available": 1_000_001,
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
