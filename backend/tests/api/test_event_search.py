@@ -44,3 +44,19 @@ def test_search_by_name_q(
 
     assert response.status_code == 200
     assert [item["event_code"] for item in response.json()] == [match.event_code]
+
+
+def test_search_by_venue(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    match = event_factory(event_code="VEN-1", venue="Bengaluru Palace")
+    event_factory(event_code="VEN-2", venue="Mumbai Arena")
+
+    response = client.get(
+        "/api/events/search",
+        params={"venue": "palace"},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    assert [item["event_code"] for item in response.json()] == [match.event_code]
