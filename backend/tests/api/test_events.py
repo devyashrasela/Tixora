@@ -446,3 +446,18 @@ def test_admin_can_add_seats(
 
     assert response.status_code == 200
     assert response.json()["seats_available"] == 75
+
+
+def test_non_admin_cannot_add_seats(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event = event_factory(event_code="ADD-USER-1", seats_available=10)
+
+    response = client.post(
+        f"/api/events/{event.id}/add-seats",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"seats": 10},
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "FORBIDDEN"
