@@ -361,3 +361,43 @@ def test_cancel_already_cancelled_booking_returns_409(
     assert second_cancel.json()["code"] == "BOOKING_ALREADY_CANCELLED"
     db_session.refresh(event)
     assert event.seats_available == 10
+
+
+def test_cancel_after_event_started_returns_409(
+    client: TestClient,
+    user_factory: Callable[..., User],
+    event_factory: Callable[..., Event],
+    db_session: Session,
+) -> None:
+    settings = get_settings()
+    user = user_factory(email="latecancel@example.com")
+    token = create_access_token(
+        subject=str(user.id),
+        secret=settings.jwt_secret,
+        expires_minutes=settings.access_token_expire_minutes,
+        now=datetime.now(UTC),
+    )
+    past_event = event_factory(
+        starts_at=datetime.now(UTC) - timedelta(hours=1),
+        seats_available=5,
+    )
+    booking = Booking(
+        user_id=user.id,
+        event_id=past_event.id,
+        tickets=2,
+        total_price=Decimal("100.00"),
+        booked_at=datetime.now(UTC) - timedelta(days=1),
+        status=BookingStatus.CONFIRMED,
+    )
+    db_session.add(booking)
+    db_session.flush()
+
+    response = client.post(
+        f"/api/bookings/{booking.id}/cancel",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "EVENT_STARTED"
+    db_session.refresh(past_event)
+    assert past_event.seats_available == 5
