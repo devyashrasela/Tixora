@@ -56,7 +56,7 @@ class BookingService:
         return self._booking_repo.list_by_user(user.id)
 
     def cancel_booking(self, user: User, booking_id: UUID) -> Booking:
-        """Cancel a booking using plain read-check-update (upgraded in Cycle 6.13)."""
+        """Cancel a booking atomically and restore seats in one transaction."""
         now = self._clock.now()
         booking = self._booking_repo.get_by_id(booking_id)
         if booking is None:
@@ -69,9 +69,15 @@ class BookingService:
             )
         if booking.event.has_started(now):
             raise ConflictError("Event has already started", code="EVENT_STARTED")
-        booking.status = BookingStatus.CANCELLED
-        booking.cancelled_at = now
-        booking.event.seats_available += booking.tickets
+
+        cancelled_id = self._booking_repo.cancel_atomically(booking_id, now)
+        if cancelled_id is None:
+            raise ConflictError(
+                "Booking is already cancelled", code="BOOKING_ALREADY_CANCELLED"
+            )
+
+        self._event_repo.restore_seats_atomically(booking.event_id, booking.tickets)
         self._db.commit()
         self._db.refresh(booking)
+        self._db.refresh(booking.event)
         return booking

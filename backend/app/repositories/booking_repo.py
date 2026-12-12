@@ -1,9 +1,10 @@
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import exists, select
+from sqlalchemy import exists, select, update
 from sqlalchemy.orm import Session, joinedload
 
-from app.models.booking import Booking
+from app.models.booking import Booking, BookingStatus
 
 
 class BookingRepository:
@@ -38,3 +39,12 @@ class BookingRepository:
             .order_by(Booking.booked_at.desc())
         )
         return list(self._db.execute(stmt).scalars().all())
+
+    def cancel_atomically(self, booking_id: UUID, now: datetime) -> UUID | None:
+        stmt = (
+            update(Booking)
+            .where(Booking.id == booking_id, Booking.status == BookingStatus.CONFIRMED)
+            .values(status=BookingStatus.CANCELLED, cancelled_at=now)
+            .returning(Booking.id)
+        )
+        return self._db.execute(stmt).scalar_one_or_none()
