@@ -1,4 +1,3 @@
-from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy.orm import Session
@@ -34,7 +33,7 @@ class BookingService:
             user_id=user.id,
             event_id=event.id,
             tickets=tickets,
-            total_price=Decimal("0.00"),
+            total_price=event.ticket_price * tickets,
             booked_at=self._clock.now(),
             status=BookingStatus.CONFIRMED,
         )
