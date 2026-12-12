@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     database_url: str = ""
     test_database_url: str = ""
     allowed_origins: str = "http://localhost:5173"
+    bcrypt_rounds: int = 12
 
     @field_validator("database_url", "test_database_url", mode="before")
     @classmethod
