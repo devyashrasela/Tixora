@@ -31,3 +31,22 @@ def test_admin_can_create_event(client: TestClient, admin_token: str) -> None:
     assert body["ticket_price"] == "99.99"
     assert body["seats_available"] == 200
     assert "id" in body
+
+
+def test_non_admin_cannot_create_event(client: TestClient, user_token: str) -> None:
+    response = client.post(
+        "/api/events",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={
+            "event_code": "CONF-2026",
+            "name": "PyCon India",
+            "venue": "Bengaluru",
+            "category": "conference",
+            "starts_at": _future_iso(10),
+            "ticket_price": "99.99",
+            "seats_available": 200,
+        },
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "FORBIDDEN"
