@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
-from app.exceptions import ConflictError, NotFoundError
+from app.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.models.booking import Booking, BookingStatus
 from app.models.user import User
 from app.repositories.booking_repo import BookingRepository
@@ -61,6 +61,8 @@ class BookingService:
         booking = self._booking_repo.get_by_id(booking_id)
         if booking is None:
             raise NotFoundError("Booking not found", code="NOT_FOUND")
+        if booking.user_id != user.id:
+            raise ForbiddenError("Cannot cancel another user's booking", code="FORBIDDEN")
         booking.status = BookingStatus.CANCELLED
         booking.cancelled_at = now
         booking.event.seats_available += booking.tickets
