@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from app.models.event import EventCategory
 
@@ -17,6 +17,13 @@ class EventCreate(BaseModel):
     starts_at: datetime
     ticket_price: Decimal
     seats_available: int
+
+    @field_validator("event_code", mode="before")
+    @classmethod
+    def _normalize_event_code(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().upper()
+        return value
 
 
 class EventResponse(BaseModel):
