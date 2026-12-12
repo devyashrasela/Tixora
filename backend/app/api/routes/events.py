@@ -11,9 +11,11 @@ router = APIRouter(prefix="/api/events", tags=["Events"])
 @router.get("", response_model=list[EventResponse])
 def list_events(
     _user: User = Depends(get_current_user),
+    event_service: EventService = Depends(get_event_service),
 ) -> list[EventResponse]:
     """List upcoming events."""
-    return []
+    events = event_service.list_upcoming()
+    return [EventResponse.model_validate(event) for event in events]
 
 
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)

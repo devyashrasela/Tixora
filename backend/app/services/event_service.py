@@ -42,3 +42,7 @@ class EventService:
             self._db.rollback()
             raise ConflictError("Event code already exists", code="EVENT_CODE_EXISTS") from exc
         return created
+
+    def list_upcoming(self) -> list[Event]:
+        """Return all upcoming events."""
+        return self._event_repo.list_upcoming(self._clock.now())

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,6 +15,10 @@ class EventRepository:
     def get_by_code(self, event_code: str) -> Event | None:
         stmt = select(Event).where(Event.event_code == event_code)
         return self._db.execute(stmt).scalar_one_or_none()
+
+    def list_upcoming(self, now: datetime) -> list[Event]:
+        stmt = select(Event).where(Event.starts_at > now)
+        return list(self._db.execute(stmt).scalars().all())
 
     def create(self, event: Event) -> Event:
         self._db.add(event)
