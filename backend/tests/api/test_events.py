@@ -304,3 +304,23 @@ def test_non_admin_cannot_update_event(
 
     assert response.status_code == 403
     assert response.json()["code"] == "FORBIDDEN"
+
+
+def test_update_missing_event_returns_404(
+    client: TestClient, admin_token: str
+) -> None:
+    response = client.put(
+        "/api/events/00000000-0000-0000-0000-000000000099",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={
+            "event_code": "MISS-1",
+            "name": "Missing",
+            "venue": "Nowhere",
+            "category": "sports",
+            "starts_at": _future_iso(20),
+            "ticket_price": "50.00",
+        },
+    )
+
+    assert response.status_code == 404
+    assert response.json()["code"] == "NOT_FOUND"
