@@ -175,3 +175,10 @@ def test_create_event_rejects_past_starts_at(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_list_events_requires_auth(client: TestClient) -> None:
+    response = client.get("/api/events")
+
+    assert response.status_code == 401
+    assert response.json()["code"] == "NOT_AUTHENTICATED"
