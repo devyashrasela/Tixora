@@ -40,9 +40,9 @@
 - Include screenshots, backend and frontend setup instructions, test results, and a detailed "My AI Usage" section in `README.md`.
 
 ## Frontend Rules & Design Direction
-- **Aurora Glass + District Layout:** Tokens in `tailwind.config.js`. Use `<GlassCard>` for all frosted surfaces—never ad-hoc `backdrop-blur` classes.
-- **Pure UI:** Zero business logic in React components; use `utils/` for formatting and rely on API-derived flags (`has_started`, `is_sold_out`, `can_cancel`).
-- **Accessibility:** WCAG AA contrast (dark scrim on glass), visible focus rings, keyboard-operable modals, `prefers-reduced-motion`, and `@supports not (backdrop-filter)` fallbacks.
+- **District-Style Light UI:** Tokens in `tailwind.config.js` (`brand` `#5B2BE0`, `ink` `#16131F`, `mute` `#5F5B72`, `line` `#E4E1F0`; Be Vietnam Pro + DynaPuff `font-brand`). Use `<Card>` for all card surfaces—no glassmorphism or `backdrop-blur`.
+- **Pure UI:** Zero business logic in React components (`"Selling fast"` is the only client-side derivation); use `utils/` for formatting and rely on API-derived flags (`has_started`, `is_sold_out`, `can_cancel`). Use conditional rendering instead of `hidden` + display classes.
+- **Accessibility:** WCAG AA contrast, visible `brand` focus rings, keyboard-operable modals/menus/popovers, labels on all inputs/icon buttons, and `prefers-reduced-motion`.
 - **Vite SPA:** Ignore Next.js/RSC rules; avoid barrel imports; use Axios `client.js` (Bearer token from `localStorage` + `401` auto-logout).
 
 ## Security Rules

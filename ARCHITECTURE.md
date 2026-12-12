@@ -32,7 +32,7 @@ Because the assessment grades **engineering process as much as the final product
 | No booking of past events | `Event.has_started(now)` via injectable `Clock` |
 | Booking record (user, event, tickets, total_price, booked_at, status) | `backend/app/models/booking.py` |
 | Cancellation (owner only, before start, restores seats, no double cancel) | `BookingService.cancel_booking()` in single DB transaction |
-| React + Tailwind SPA (auth, home, search/filter, book, my bookings, admin UI) | `frontend/src/` |
+| React + Tailwind SPA (auth, home, search/filter, book, my bookings, admin UI) | `frontend/src/` (District-style light UI matching `tixora-home-sample.html`) |
 | Disabled "Book" button when sold out or started | `EventCard.jsx` driven by `has_started` / `is_sold_out` API flags |
 | Visible Red-Green-Refactor commit history + high coverage | Git history (`test:`, `feat:`, `refactor:`) + `pytest --cov=app` (90%+ services) |
 | Git + AI co-authorship + `prompts/` + `README.md` | Root `prompts/`, `README.md`, `Co-authored-by:` trailers |
@@ -364,25 +364,26 @@ To prevent overselling and double-cancellation under concurrent requests:
 ## 5. Frontend Architecture
 *(Hat: Senior Frontend Engineer)*
 
-### 5.1 Design System: "Aurora Glass" + District-Style Layout
-- **Visual Direction:** Soft teal-to-coral aurora gradient background (`#0F2027` → `#134E5E` → `#F2709C` / `#FF9472` ambient glow), frosted translucent `GlassCard` surfaces (`bg-white/15 backdrop-blur-xl border border-white/25`), pill chips/buttons, and **Plus Jakarta Sans** typography.
-- **Design Tokens:** Centralized in `frontend/tailwind.config.js` (aurora palette, glass surface tokens, radii, type scale). **All** glass surfaces use `<GlassCard>`—never ad-hoc `backdrop-blur` classes.
-- **Originality:** Inspired by District's layout structure only; Tixora uses its own wordmark and CSS-generated per-category gradient covers (`CategoryCover.jsx`) with zero copied logos or photos.
+### 5.1 Design System: District-Style Light UI
+- **Visual Direction:** White header and `Card` surfaces (`border-line`), a lavender-to-white page wash (`#fff linear-gradient(180deg, #EDE9FC 0%, #F7F5FE 55%, #fff 100%) top / 100% 640px no-repeat`), one purple accent (`#5B2BE0`), and a dark footer (`#1d1d20` with `#a78bfa` accent). No glassmorphism, no `backdrop-blur`, and no dark aurora background.
+- **Typography:** **Be Vietnam Pro** (weights 400–800) for all UI text and **DynaPuff** (weights 500–700, `font-brand`) exclusively for the text-only `"Tixora"` wordmark, loaded via Google Fonts `<link>` in `index.html`.
+- **Design Tokens:** Centralized in `frontend/tailwind.config.js` (`brand` `#5B2BE0`/`#4A1FC4`/`#EDE9FC`/`#F3F1FC`, `ink` `#16131F`, `mute` `#5F5B72`, `line` `#E4E1F0`). **All** card surfaces use `<Card>` (white, 1px `line` border, large rounded corners).
+- **Originality:** Inspired by District's layout structure and `tixora-home-sample.html`; Tixora uses its own DynaPuff wordmark and CSS-generated per-category gradient covers (`CategoryCover.jsx`) with faint category emoji, white date badge, and category chip—zero copied logos or photos.
 - **Accessibility & Performance:**
-  - WCAG AA contrast via dark scrim/overlay behind white text on glass cards.
-  - Visible keyboard focus rings (`focus-visible:ring-2`), `Escape` / focus-trap on modals, `prefers-reduced-motion` respected.
-  - `@supports not (backdrop-filter: blur(1px))` fallback to opaque dark-tinted backgrounds.
-  - Limit simultaneous blurred layers to top bar, cards, and active modal.
+  - WCAG AA contrast (`ink` `#16131F` and `mute` `#5F5B72` on white; emerald-700 / amber-400+ink / rose-700 / slate-600 seat badges).
+  - Visible `brand` focus rings (`:focus-visible { outline: 2px solid #5B2BE0; outline-offset: 2px; }`), `Escape` / focus-trap on modals, keyboard-operable popovers and menus, labels on every input and icon button, and `prefers-reduced-motion` respected.
 
 ### 5.2 Layouts (Desktop & Mobile)
-- **Top Bar (Sticky, Frosted):** Left: Tixora logo/wordmark. Middle: clean breathing space. Right: Pill `SearchBar` (category dropdown + debounced text input + filter popover icon) followed by `Login` button (logged out) or circular initial `UserMenu` avatar (logged in: *My bookings*, *Manage events* [admin], *Logout*).
+- **Top Bar (Sticky, White, Bottom Border):** Left: text-only `"Tixora"` wordmark in DynaPuff (no icon). Middle: blank. Search pill (~`34rem` wide, moves to a second row on mobile): category `<select>` (`bg-brand-tint text-brand font-bold`), search icon, text input, and filter icon button opening `FilterPopover` (venue, from/to date, min/max price, Clear filters). Right: purple `"Log in"` pill button (logged out) or dark circular `UserMenu` avatar with user initial (logged in: *My bookings*, *Manage events* [admin], *Log out*).
+- **Category Tabs (Logged in):** Horizontal `CategoryTabs` row directly under the top bar (`All events`, `Concerts`, `Conferences`, `Sports`, `Theatre`) with a `3px` `brand` underline on the active tab.
 - **Home Page (`/`):**
-  - *Logged out:* Top bar + Hero ("Log in to browse events" with CTA) + static FAQ accordion + Footer. No event data is fetched or shown (since event endpoints are protected).
-  - *Logged in:* Top bar + Horizontal CSS scroll-snap `EventCarousel` rows ("Upcoming events", then one row per category grouped client-side from `GET /api/events`) with left/right arrows. When search/filters are active, rows switch to `EventGrid` with a "Clear filters" button. Followed by FAQ accordion and Footer.
-- **Event Card:** `CategoryCover` gradient, date badge, name, venue, price pill, seats left, and `Book` button (disabled with `"Sold out"` or `"Started"` label when applicable). Clicking `Book` opens `BookTicketsModal` (`1..seats_available` counter, live total, inline server error).
-- **Account Bookings (`/account/bookings`):** Left `AccountSidebar` (avatar, name, email, *Bookings*, *Manage events* [admin], *Logout*) + main area "All bookings" with `StatusPills` (All / Confirmed / Cancelled) and 2-column `BookingGrid`. Each `BookingCard` shows thumbnail, date/time, event name, venue, `"N tickets"`, status (green *Booked* / muted *Cancelled*), a **Cancel** button directly on the card when `can_cancel === true` (opening `ConfirmDialog`), and *"View details"* → opens `TicketStubModal` (notched white stub, dashed divider, `qrcode.react` QR from `booking.id`, total price, booked-at, and a **Cancel** button + `ConfirmDialog` when `can_cancel === true`; cancelled stubs greyed with a `"CANCELLED"` stamp).
-- **Admin Events (`/account/admin`):** Same `AccountLayout` + `AdminEventTable` (Add event, Edit, Delete with `DeleteEventDialog`, Add seats with `AddSeatsModal`) + `EventForm` with client validation and inline server error display (e.g., `EVENT_CODE_EXISTS`).
-- **Mobile (`< 768px`):** Single-column layout; search collapses to an icon triggering a bottom sheet; `AccountSidebar` becomes a horizontal top tab bar.
+  - *Logged out:* Top bar + white Hero card (headline, short paragraph, `"Log in"` and `"Create an account"` buttons) + FAQ accordion + dark Footer. No event data is fetched or shown (since event endpoints are protected).
+  - *Logged in:* Top bar + CategoryTabs + two horizontal CSS scroll-snap `EventCarousel` rows: `"Upcoming events"` (switches to `"Results (n)"` when any filter is active) and `"Selling fast"` (derived client-side: `1 <= seats_available <= 20` and `!has_started`). Under each carousel sit previous/next circle buttons and page dots (hidden when nothing overflows; prev/next disabled at ends). Followed by a single white rounded FAQ container (`<details name="faq">`, first open, 7 items) and the dark Footer.
+- **Event Card (`w-72`):** Per-category gradient `CategoryCover` with faint emoji, white date badge, and category chip; title, seats badge + weekday/time, venue with pin icon, lavender INR price pill (`Intl.NumberFormat('en-IN')`, e.g., `₹1,499 per ticket`), and full-width purple `Book` button (disabled/grey with `"Sold out"` or `"Started"` when applicable). Clicking `Book` opens `BookTicketsModal` (`1..seats_available` counter, live total, Cancel + `"Confirm booking"`, inline server errors showing API `code`, and toast on success).
+- **Account Bookings (`/account/bookings`):** Left white rounded `AccountSidebar` card (avatar, name, email, *Bookings*, *Manage events* [admin], *Log out*) + main area `"All bookings"` with `StatusPills` (All / Confirmed / Cancelled, active pill uses `brand-tint` + `brand` text) and 2-column `BookingGrid` of white `BookingCard`s. Each card keeps the **Cancel** button when `can_cancel === true` (opening `ConfirmDialog`), a green *Booked* or muted *Cancelled* status, and *"View details"* → opens `TicketStubModal` (notched white stub, dashed divider, `qrcode.react` QR from `booking.id`, total price, booked-at, and **Cancel** + `ConfirmDialog` when `can_cancel === true`; cancelled stubs greyed with `"CANCELLED"` stamp).
+- **Admin Events (`/account/admin`):** Same `AccountLayout` with white `Card` surfaces + `AdminEventTable` (Add event, Edit, Delete with `DeleteEventDialog`, Add seats with `AddSeatsModal`) + `EventForm` with client validation and inline server error display (e.g., `EVENT_CODE_EXISTS`).
+- **Auth Pages (`/login`, `/register`):** Centered white `Card` on the lavender-to-white page gradient.
+- **Mobile (`< 768px`):** Single-column layout; search pill wraps to a second row inside the header; `AccountSidebar` becomes a horizontal tab bar.
 
 ### 5.3 Routes
 - `/` (`HomePage`), `/login` (`LoginPage`), `/register` (`RegisterPage`), `/account/bookings` (`MyBookingsPage`, `ProtectedRoute`), `/account/admin` (`AdminEventsPage`, `AdminRoute`), `*` (`NotFoundPage`).
@@ -390,7 +391,7 @@ To prevent overselling and double-cancellation under concurrent requests:
 ### 5.4 Component Inventory & State Flow
 - **State:** `AuthContext` holds `{ user, token, login, register, logout, isAdmin }` persisted in `localStorage` (XSS trade-off documented in `README.md`). Custom hooks (`useEvents`, `useBookings`, `useDebounce`) manage API calls, loading skeletons, empty states, and toast notifications.
 - **Cold-Start UX:** If an API request takes > 3 seconds on initial load, display a friendly banner: *"Server is waking up — this may take up to a minute on the free tier."*
-- **Pure UI Rule:** Components contain zero business logic; status formatting lives in `utils/eventStatus.js` and `utils/format.js`, and capability flags (`has_started`, `is_sold_out`, `can_cancel`) come from the API. `CancelBookingButton` is shared by `BookingCard` (list view) and `TicketStubModal` (detail view), gated strictly by `can_cancel`.
+- **Pure UI Rule:** Components contain zero business logic; status formatting lives in `utils/eventStatus.js` and `utils/format.js`, and capability flags (`has_started`, `is_sold_out`, `can_cancel`) come from the API. The `"Selling fast"` carousel (`1 <= seats_available <= 20` and `!has_started`) is the only client-side derivation. `CancelBookingButton` is shared by `BookingCard` (list view) and `TicketStubModal` (detail view), gated strictly by `can_cancel`. Use conditional rendering rather than combining display classes with the `hidden` attribute.
 - **Axios Client (`api/client.js`):** Attaches `Authorization: Bearer <token>` via request interceptor; intercepts `401` responses to clear auth state and redirect to `/login`.
 
 ---
@@ -569,7 +570,7 @@ For **every** behavior:
 | `python-backend-expert` | Section 4 (Pydantic v2, SQLAlchemy 2.x, Alembic, domain exceptions) | Kept our `app/api/` structure, `Depends()` repo injection, and sync `Session` for thread tests. |
 | `security-best-practices` | Section 4.7 (bcrypt, JWT, CORS, UUID primary keys) | Overridden on token storage: Prompt mandates `localStorage` with XSS trade-off documented. |
 | `codebase-design` | Section 4.1 (deep modules, seams, concrete repos, no pass-throughs) | Kept `services/`, `repositories/`, `routes/` naming; no `DESIGN-IT-TWICE` sub-agents. |
-| `frontend-design` | Section 5.1 (typography discipline, active-voice copy, error/empty states) | Kept Prompt's Aurora glass palette and District-style card layout. |
+| `frontend-design` | Section 5.1 (typography discipline, active-voice copy, error/empty states) | Pinned to `tixora-home-sample.html` District-style light UI (Be Vietnam Pro + DynaPuff, lavender wash, purple accent). |
 | `vercel-react-best-practices` | Section 5.4 (avoid barrel imports, derive state in render, stable callbacks) | Applied Vite-SPA rules only; ignored Next.js/RSC/SWR rules. |
 | `web-design-guidelines` | Section 5.1 & Phase F6 (accessibility, focus rings, reduced motion, contrast) | Used as final UI/a11y review checklist. |
 
@@ -594,6 +595,7 @@ For **every** behavior:
 14. **Single injected `Clock` (no `freezegun`):** One time abstraction controls both domain checks (`Event.has_started`) and JWT `exp` generation/verification.
 15. **`PUT /api/events/{id}` replaces all editable fields:** Enforces full-resource replacement semantics while excluding `seats_available`.
 16. **Idempotent `python -m scripts.seed_admin` in Render start command:** Runs on boot in Render so `tixora_prod` DB URL and production admin credentials live exclusively in the Render dashboard and never in local `.env` or agent commands.
+17. **Switched from Aurora glass to a District-style light theme:** Replaced dark aurora glassmorphism (`GlassCard`, `backdrop-blur`, Plus Jakarta Sans) with a white/lavender light UI (`Card`, `brand` `#5B2BE0`, Be Vietnam Pro + DynaPuff wordmark, INR formatting) matching `tixora-home-sample.html`.
 
 ---
 
