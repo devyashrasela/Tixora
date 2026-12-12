@@ -94,3 +94,18 @@ def test_register_duplicate_email_returns_409(client: TestClient) -> None:
     second = client.post("/api/auth/register", json=payload)
     assert second.status_code == 409
     assert second.json()["code"] == "EMAIL_TAKEN"
+
+
+def test_register_always_assigns_user_role(client: TestClient) -> None:
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Mallory",
+            "email": "mallory@example.com",
+            "password": "password123",
+            "role": "admin",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["role"] == "user"
