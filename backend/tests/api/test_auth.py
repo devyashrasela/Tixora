@@ -19,3 +19,13 @@ def test_user_can_register_with_valid_payload(client: TestClient) -> None:
     assert "id" in body
     assert "password" not in body
     assert "password_hash" not in body
+
+
+def test_invalid_register_payload_returns_uniform_error_shape(client: TestClient) -> None:
+    response = client.post("/api/auth/register", json={})
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["code"] == "VALIDATION_ERROR"
+    assert isinstance(body["detail"], str)
+    assert len(body["detail"]) > 0
