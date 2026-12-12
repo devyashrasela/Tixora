@@ -246,3 +246,33 @@ def test_can_cancel_is_false_when_event_has_started(
 
     assert response.status_code == 200
     assert response.json()[0]["can_cancel"] is False
+
+
+def test_owner_can_cancel_booking_and_restore_seats(
+    client: TestClient,
+    db_session: Session,
+    user_token: str,
+    event_factory: Callable[..., Event],
+) -> None:
+    event = event_factory(event_code="CANC-1", seats_available=10)
+    book_resp = client.post(
+        f"/api/events/{event.id}/book",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"tickets": 4},
+    )
+    assert book_resp.status_code == 201
+    booking_id = book_resp.json()["id"]
+
+    cancel_resp = client.post(
+        f"/api/bookings/{booking_id}/cancel",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert cancel_resp.status_code == 200
+    body = cancel_resp.json()
+    assert body["status"] == "cancelled"
+    assert body["cancelled_at"] is not None
+    assert body["can_cancel"] is False
+
+    db_session.refresh(event)
+    assert event.seats_available == 10
