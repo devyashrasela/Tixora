@@ -4,7 +4,7 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_clock, get_current_user
+from app.api.deps import get_clock, get_current_user, require_admin
 from app.core.clock import FixedClock
 from app.core.config import get_settings
 from app.core.database import get_db
@@ -21,6 +21,10 @@ def _build_throwaway_app(db_session: Session) -> FastAPI:
 
     @throwaway.get("/_test/protected")
     def _protected(user: User = Depends(get_current_user)) -> dict[str, str]:
+        return {"id": str(user.id), "role": str(user.role)}
+
+    @throwaway.get("/_test/admin")
+    def _admin(user: User = Depends(require_admin)) -> dict[str, str]:
         return {"id": str(user.id), "role": str(user.role)}
 
     return throwaway
@@ -77,3 +81,18 @@ def test_expired_token_per_clock_returns_401_not_authenticated(
 
     assert response.status_code == 401
     assert response.json()["code"] == "NOT_AUTHENTICATED"
+
+
+def test_non_admin_returns_403_forbidden(
+    db_session: Session, user_token: str
+) -> None:
+    throwaway = _build_throwaway_app(db_session)
+    client = TestClient(throwaway)
+
+    response = client.get(
+        "/_test/admin",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "FORBIDDEN"

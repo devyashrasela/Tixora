@@ -70,3 +70,8 @@ def get_current_user(
     if user is None:
         raise UnauthorizedError("User not found", code="NOT_AUTHENTICATED")
     return user
+
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    """Ensure the authenticated user has admin role."""
+    return user

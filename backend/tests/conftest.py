@@ -1,5 +1,7 @@
 import os
-from collections.abc import Generator
+import uuid
+from collections.abc import Callable, Generator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -10,7 +12,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.config import assert_test_database_url, normalize_database_url
+from app.core.config import assert_test_database_url, get_settings, normalize_database_url
+from app.core.security import create_access_token, hash_password
+from app.models.user import User, UserRole
 
 load_dotenv()
 
@@ -71,3 +75,50 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
             yield test_client
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def user_factory(db_session: Session) -> Callable[..., User]:
+    def _create_user(
+        *,
+        name: str = "Test User",
+        email: str | None = None,
+        password: str = "password123",
+        role: UserRole = UserRole.USER,
+    ) -> User:
+        user = User(
+            name=name,
+            email=(email or f"user-{uuid.uuid4().hex[:8]}@example.com").strip().lower(),
+            password_hash=hash_password(password, rounds=4),
+            role=role,
+            created_at=datetime.now(UTC),
+        )
+        db_session.add(user)
+        db_session.commit()
+        db_session.refresh(user)
+        return user
+
+    return _create_user
+
+
+def _make_token_for(user: User) -> str:
+    settings = get_settings()
+    return create_access_token(
+        subject=str(user.id),
+        now=datetime.now(UTC),
+        expires_minutes=settings.access_token_expire_minutes,
+        secret=settings.jwt_secret,
+        algorithm=settings.jwt_algorithm,
+    )
+
+
+@pytest.fixture()
+def user_token(user_factory: Callable[..., User]) -> str:
+    user = user_factory(role=UserRole.USER)
+    return _make_token_for(user)
+
+
+@pytest.fixture()
+def admin_token(user_factory: Callable[..., User]) -> str:
+    admin = user_factory(role=UserRole.ADMIN)
+    return _make_token_for(admin)
