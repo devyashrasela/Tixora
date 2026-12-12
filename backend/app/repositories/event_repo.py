@@ -77,3 +77,12 @@ class EventRepository:
         if event is not None:
             self._db.refresh(event)
         return event
+
+    def decrement_seats_atomically(self, event_id: UUID, tickets: int) -> int | None:
+        stmt = (
+            update(Event)
+            .where(Event.id == event_id, Event.seats_available >= tickets)
+            .values(seats_available=Event.seats_available - tickets)
+            .returning(Event.seats_available)
+        )
+        return self._db.execute(stmt).scalar_one_or_none()

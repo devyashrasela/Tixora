@@ -26,16 +26,19 @@ class BookingService:
         self._clock = clock
 
     def book_tickets(self, user: User, event_id: UUID, tickets: int) -> Booking:
-        """Book tickets using plain read-check-decrement (upgraded in Cycle 5.6)."""
+        """Book tickets using an atomic conditional UPDATE on seats_available."""
         now = self._clock.now()
         event = self._event_repo.get_by_id(event_id)
         if event is None:
             raise NotFoundError("Event not found", code="NOT_FOUND")
         if event.has_started(now):
             raise ConflictError("Event has already started", code="EVENT_STARTED")
-        if event.seats_available < tickets:
+
+        remaining = self._event_repo.decrement_seats_atomically(event_id, tickets)
+        if remaining is None:
+            self._db.rollback()
             raise ConflictError("Insufficient seats available", code="INSUFFICIENT_SEATS")
-        event.seats_available -= tickets
+
         booking = Booking(
             user_id=user.id,
             event_id=event.id,
