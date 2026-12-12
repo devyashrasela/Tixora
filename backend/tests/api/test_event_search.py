@@ -143,3 +143,16 @@ def test_search_by_price_range(
 
     assert response.status_code == 200
     assert [item["event_code"] for item in response.json()] == [mid.event_code]
+
+
+def test_search_rejects_min_price_greater_than_max_price(
+    client: TestClient, user_token: str
+) -> None:
+    response = client.get(
+        "/api/events/search",
+        params={"min_price": "100.00", "max_price": "50.00"},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
