@@ -2,7 +2,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
-from app.exceptions import ConflictError
+from app.exceptions import ConflictError, DomainValidationError
 from app.models.event import Event
 from app.repositories.event_repo import EventRepository
 from app.schemas.event import EventCreate
@@ -18,10 +18,12 @@ class EventService:
 
     def create_event(self, data: EventCreate) -> Event:
         """Create and persist a new event."""
+        now = self._clock.now()
+        if data.starts_at <= now:
+            raise DomainValidationError("Event start time must be in the future")
         if self._event_repo.get_by_code(data.event_code) is not None:
             raise ConflictError("Event code already exists", code="EVENT_CODE_EXISTS")
 
-        now = self._clock.now()
         event = Event(
             event_code=data.event_code,
             name=data.name,

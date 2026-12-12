@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, field_validator
 
 from app.models.event import EventCategory
 
@@ -14,7 +14,7 @@ class EventCreate(BaseModel):
     name: str = Field(min_length=1, max_length=150)
     venue: str = Field(min_length=1, max_length=200)
     category: EventCategory
-    starts_at: datetime
+    starts_at: AwareDatetime
     ticket_price: Decimal = Field(ge=0)
     seats_available: StrictInt = Field(ge=0, le=1_000_000)
 
