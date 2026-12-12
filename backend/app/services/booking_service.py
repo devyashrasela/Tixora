@@ -27,9 +27,12 @@ class BookingService:
 
     def book_tickets(self, user: User, event_id: UUID, tickets: int) -> Booking:
         """Book tickets using plain read-check-decrement (upgraded in Cycle 5.6)."""
+        now = self._clock.now()
         event = self._event_repo.get_by_id(event_id)
         if event is None:
             raise NotFoundError("Event not found", code="NOT_FOUND")
+        if event.has_started(now):
+            raise ConflictError("Event has already started", code="EVENT_STARTED")
         if event.seats_available < tickets:
             raise ConflictError("Insufficient seats available", code="INSUFFICIENT_SEATS")
         event.seats_available -= tickets
@@ -38,7 +41,7 @@ class BookingService:
             event_id=event.id,
             tickets=tickets,
             total_price=event.ticket_price * tickets,
-            booked_at=self._clock.now(),
+            booked_at=now,
             status=BookingStatus.CONFIRMED,
         )
         created = self._booking_repo.create(booking)
