@@ -345,3 +345,26 @@ def test_update_event_rejects_past_starts_at(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_update_event_rejects_duplicate_event_code(
+    client: TestClient, admin_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event_a = event_factory(event_code="CODE-A")
+    event_b = event_factory(event_code="CODE-B")
+
+    response = client.put(
+        f"/api/events/{event_b.id}",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={
+            "event_code": event_a.event_code,
+            "name": "Conflict Update",
+            "venue": "Main Hall",
+            "category": "conference",
+            "starts_at": _future_iso(10),
+            "ticket_price": "50.00",
+        },
+    )
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "EVENT_CODE_EXISTS"
