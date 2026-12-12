@@ -67,6 +67,8 @@ class BookingService:
             raise ConflictError(
                 "Booking is already cancelled", code="BOOKING_ALREADY_CANCELLED"
             )
+        if booking.event.has_started(now):
+            raise ConflictError("Event has already started", code="EVENT_STARTED")
         booking.status = BookingStatus.CANCELLED
         booking.cancelled_at = now
         booking.event.seats_available += booking.tickets
