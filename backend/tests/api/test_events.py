@@ -431,3 +431,18 @@ def test_delete_event_with_bookings_returns_409(
 
     assert response.status_code == 409
     assert response.json()["code"] == "EVENT_HAS_BOOKINGS"
+
+
+def test_admin_can_add_seats(
+    client: TestClient, admin_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event = event_factory(event_code="ADD-SEATS-1", seats_available=25)
+
+    response = client.post(
+        f"/api/events/{event.id}/add-seats",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={"seats": 50},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 75
