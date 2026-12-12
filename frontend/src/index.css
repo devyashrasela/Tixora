@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 12% 18%, #166d78 0%, transparent 45%),
+      radial-gradient(circle at 86% 22%, #c95d4b 0%, transparent 48%),
+      radial-gradient(circle at 60% 85%, #1d3557 0%, transparent 55%),
+      linear-gradient(135deg, #0b1f2a 0%, #103c47 45%, #5b3036 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+}
+
+.tixora-glass {
+  background-color: rgba(11, 23, 33, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tixora-glass {
+    background-color: rgba(15, 29, 41, 0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
