@@ -44,7 +44,7 @@ class BookingResponse(BaseModel):
     event: EventSummary
 
     @classmethod
-    def from_booking(cls, booking: Booking, _now: datetime) -> "BookingResponse":
+    def from_booking(cls, booking: Booking, now: datetime) -> "BookingResponse":
         """Build response schema including derived flags."""
         return cls(
             id=booking.id,
@@ -55,6 +55,9 @@ class BookingResponse(BaseModel):
             booked_at=booking.booked_at,
             status=booking.status,
             cancelled_at=booking.cancelled_at,
-            can_cancel=booking.status == BookingStatus.CONFIRMED,
+            can_cancel=(
+                booking.status == BookingStatus.CONFIRMED
+                and not booking.event.has_started(now)
+            ),
             event=EventSummary.model_validate(booking.event),
         )
