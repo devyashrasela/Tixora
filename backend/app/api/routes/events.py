@@ -26,13 +26,14 @@ def list_events(
 @router.get("/search", response_model=list[EventResponse])
 def search_events(
     q: str | None = None,
+    venue: str | None = None,
     _user: User = Depends(get_current_user),
     event_service: EventService = Depends(get_event_service),
     clock: Clock = Depends(get_clock),
 ) -> list[EventResponse]:
     """Search upcoming events."""
     now = clock.now()
-    events = event_service.search_events(q=q)
+    events = event_service.search_events(q=q, venue=venue)
     return [EventResponse.from_event(event, now) for event in events]
 
 

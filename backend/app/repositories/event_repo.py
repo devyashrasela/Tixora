@@ -25,10 +25,14 @@ class EventRepository:
         stmt = select(Event).where(Event.starts_at > now).order_by(Event.starts_at.asc())
         return list(self._db.execute(stmt).scalars().all())
 
-    def search(self, *, now: datetime, q: str | None = None) -> list[Event]:
+    def search(
+        self, *, now: datetime, q: str | None = None, venue: str | None = None
+    ) -> list[Event]:
         stmt = select(Event).where(Event.starts_at > now)
         if q is not None and q.strip():
             stmt = stmt.where(Event.name.ilike(f"%{q.strip()}%"))
+        if venue is not None and venue.strip():
+            stmt = stmt.where(Event.venue.ilike(f"%{venue.strip()}%"))
         stmt = stmt.order_by(Event.starts_at.asc())
         return list(self._db.execute(stmt).scalars().all())
 
