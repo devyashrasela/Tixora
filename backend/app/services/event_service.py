@@ -75,3 +75,10 @@ class EventService:
             raise ConflictError("Event code already exists", code="EVENT_CODE_EXISTS") from exc
         self._db.refresh(event)
         return event
+
+    def delete_event(self, event_id: UUID) -> None:
+        """Delete an event."""
+        event = self._event_repo.get_by_id(event_id)
+        assert event is not None
+        self._event_repo.delete(event)
+        self._db.commit()

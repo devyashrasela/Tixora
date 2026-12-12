@@ -46,3 +46,13 @@ def update_event(
     """Update editable fields of an event."""
     event = event_service.update_event(event_id, data)
     return EventResponse.from_event(event, clock.now())
+
+
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(
+    event_id: UUID,
+    _user: User = Depends(get_current_user),
+    event_service: EventService = Depends(get_event_service),
+) -> None:
+    """Delete an event."""
+    event_service.delete_event(event_id)

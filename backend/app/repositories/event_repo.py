@@ -30,3 +30,7 @@ class EventRepository:
         self._db.flush()
         self._db.refresh(event)
         return event
+
+    def delete(self, event: Event) -> None:
+        self._db.delete(event)
+        self._db.flush()
