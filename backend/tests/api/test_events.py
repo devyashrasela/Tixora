@@ -461,3 +461,16 @@ def test_non_admin_cannot_add_seats(
 
     assert response.status_code == 403
     assert response.json()["code"] == "FORBIDDEN"
+
+
+def test_add_seats_missing_event_returns_404(
+    client: TestClient, admin_token: str
+) -> None:
+    response = client.post(
+        "/api/events/00000000-0000-0000-0000-000000000099/add-seats",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={"seats": 10},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["code"] == "NOT_FOUND"
