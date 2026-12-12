@@ -107,10 +107,11 @@ def book_event(
     data: BookRequest,
     current_user: User = Depends(get_current_user),
     booking_service: BookingService = Depends(get_booking_service),
+    clock: Clock = Depends(get_clock),
 ) -> BookingResponse:
     """Book tickets for an upcoming event."""
     booking = booking_service.book_tickets(current_user, event_id, data.tickets)
-    return BookingResponse.model_validate(booking)
+    return BookingResponse.from_booking(booking, clock.now())
 
 
 @router.post("/{event_id}/add-seats", response_model=EventResponse)

@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
-from app.models.booking import BookingStatus
+from app.models.booking import Booking, BookingStatus
 from app.models.event import EventCategory
 
 
@@ -40,4 +40,21 @@ class BookingResponse(BaseModel):
     booked_at: datetime
     status: BookingStatus
     cancelled_at: datetime | None
+    can_cancel: bool
     event: EventSummary
+
+    @classmethod
+    def from_booking(cls, booking: Booking, _now: datetime) -> "BookingResponse":
+        """Build response schema including derived flags."""
+        return cls(
+            id=booking.id,
+            user_id=booking.user_id,
+            event_id=booking.event_id,
+            tickets=booking.tickets,
+            total_price=booking.total_price,
+            booked_at=booking.booked_at,
+            status=booking.status,
+            cancelled_at=booking.cancelled_at,
+            can_cancel=True,
+            event=EventSummary.model_validate(booking.event),
+        )
