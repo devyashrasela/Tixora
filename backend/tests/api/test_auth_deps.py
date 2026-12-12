@@ -29,3 +29,18 @@ def test_missing_token_returns_401_not_authenticated(db_session: Session) -> Non
 
     assert response.status_code == 401
     assert response.json()["code"] == "NOT_AUTHENTICATED"
+
+
+def test_malformed_or_tampered_token_returns_401_not_authenticated(
+    db_session: Session,
+) -> None:
+    throwaway = _build_throwaway_app(db_session)
+    client = TestClient(throwaway)
+
+    response = client.get(
+        "/_test/protected",
+        headers={"Authorization": "Bearer not.a.valid.jwt"},
+    )
+
+    assert response.status_code == 401
+    assert response.json()["code"] == "NOT_AUTHENTICATED"
