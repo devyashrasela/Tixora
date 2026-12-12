@@ -126,3 +126,31 @@ def test_create_event_rejects_seats_over_1_000_000(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_create_event_rejects_duplicate_event_code(
+    client: TestClient, admin_token: str
+) -> None:
+    payload = {
+        "event_code": "DUP-2026",
+        "name": "PyCon India",
+        "venue": "Bengaluru",
+        "category": "conference",
+        "starts_at": _future_iso(10),
+        "ticket_price": "99.99",
+        "seats_available": 200,
+    }
+    first = client.post(
+        "/api/events",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json=payload,
+    )
+    assert first.status_code == 201
+
+    second = client.post(
+        "/api/events",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={**payload, "event_code": "dup-2026"},
+    )
+    assert second.status_code == 409
+    assert second.json()["code"] == "EVENT_CODE_EXISTS"
