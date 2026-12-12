@@ -23,6 +23,14 @@ def list_events(
     return [EventResponse.from_event(event, now) for event in events]
 
 
+@router.get("/search", response_model=list[EventResponse])
+def search_events(
+    _user: User = Depends(get_current_user),
+) -> list[EventResponse]:
+    """Search upcoming events."""
+    return []
+
+
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
 def create_event(
     data: EventCreate,
