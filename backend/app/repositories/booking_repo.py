@@ -23,5 +23,9 @@ class BookingRepository:
         return booking
 
     def list_by_user(self, user_id: UUID) -> list[Booking]:
-        stmt = select(Booking).where(Booking.user_id == user_id)
+        stmt = (
+            select(Booking)
+            .where(Booking.user_id == user_id)
+            .order_by(Booking.booked_at.desc())
+        )
         return list(self._db.execute(stmt).scalars().all())
