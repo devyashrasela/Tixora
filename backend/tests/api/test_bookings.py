@@ -1,9 +1,12 @@
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.models.booking import Booking
 from app.models.event import Event
 
 
@@ -56,3 +59,43 @@ def test_booking_stores_total_price(
 
     assert response.status_code == 201
     assert response.json()["total_price"] == "79.98"
+
+
+def test_price_update_does_not_alter_existing_booking_total_price(
+    client: TestClient,
+    db_session: Session,
+    user_token: str,
+    admin_token: str,
+    event_factory: Callable[..., Event],
+) -> None:
+    event = event_factory(
+        event_code="SNAP-1",
+        ticket_price=Decimal("25.00"),
+        seats_available=10,
+    )
+    book_resp = client.post(
+        f"/api/events/{event.id}/book",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"tickets": 2},
+    )
+    assert book_resp.status_code == 201
+    booking_id = book_resp.json()["id"]
+
+    upd_resp = client.put(
+        f"/api/events/{event.id}",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={
+            "event_code": event.event_code,
+            "name": event.name,
+            "venue": event.venue,
+            "category": event.category,
+            "starts_at": (datetime.now(UTC) + timedelta(days=5)).isoformat(),
+            "ticket_price": "99.00",
+        },
+    )
+    assert upd_resp.status_code == 200
+
+    booking = db_session.execute(
+        select(Booking).where(Booking.id == booking_id)
+    ).scalar_one()
+    assert booking.total_price == Decimal("50.00")
