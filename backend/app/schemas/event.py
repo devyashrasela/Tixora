@@ -45,7 +45,7 @@ class EventUpdate(EventEditableFields):
 class AddSeatsRequest(BaseModel):
     """Request payload for adding seats to an event."""
 
-    seats: int
+    seats: StrictInt = Field(ge=1)
 
 
 class EventResponse(BaseModel):
