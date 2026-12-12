@@ -16,7 +16,7 @@ class EventCreate(BaseModel):
     category: EventCategory
     starts_at: datetime
     ticket_price: Decimal = Field(ge=0)
-    seats_available: StrictInt = Field(ge=0)
+    seats_available: StrictInt = Field(ge=0, le=1_000_000)
 
     @field_validator("event_code", mode="before")
     @classmethod
