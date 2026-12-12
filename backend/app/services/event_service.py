@@ -57,6 +57,10 @@ class EventService:
         event = self._event_repo.get_by_id(event_id)
         if event is None:
             raise NotFoundError("Event not found", code="NOT_FOUND")
+        existing = self._event_repo.get_by_code(data.event_code)
+        if existing is not None and existing.id != event.id:
+            raise ConflictError("Event code already exists", code="EVENT_CODE_EXISTS")
+
         event.event_code = data.event_code
         event.name = data.name
         event.venue = data.venue
@@ -64,6 +68,10 @@ class EventService:
         event.starts_at = data.starts_at
         event.ticket_price = data.ticket_price
         event.updated_at = now
-        self._db.commit()
+        try:
+            self._db.commit()
+        except IntegrityError as exc:
+            self._db.rollback()
+            raise ConflictError("Event code already exists", code="EVENT_CODE_EXISTS") from exc
         self._db.refresh(event)
         return event
