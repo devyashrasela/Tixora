@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
+from pydantic import AwareDatetime
 
 from app.api.deps import get_clock, get_current_user, get_event_service, require_admin
 from app.core.clock import Clock
@@ -30,8 +31,8 @@ def search_events(
     q: str | None = None,
     venue: str | None = None,
     category: EventCategory | None = None,
-    date_from: datetime | None = None,
-    date_to: datetime | None = None,
+    date_from: AwareDatetime | None = None,
+    date_to: AwareDatetime | None = None,
     _user: User = Depends(get_current_user),
     event_service: EventService = Depends(get_event_service),
     clock: Clock = Depends(get_clock),

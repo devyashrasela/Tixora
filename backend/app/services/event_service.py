@@ -60,6 +60,8 @@ class EventService:
         date_to: datetime | None = None,
     ) -> list[Event]:
         """Search upcoming events."""
+        if date_from is not None and date_to is not None and date_from > date_to:
+            raise DomainValidationError("date_from must not be after date_to")
         return self._event_repo.search(
             now=self._clock.now(),
             q=q,
