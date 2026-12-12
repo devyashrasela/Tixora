@@ -113,3 +113,36 @@ def test_get_my_bookings_orders_by_booked_at_desc_and_includes_cancelled(
     items = response.json()
     assert [item["id"] for item in items] == [str(newer_cancelled.id), str(older.id)]
     assert items[0]["status"] == "cancelled"
+
+
+def test_get_my_bookings_includes_nested_event_summary(
+    client: TestClient,
+    user_token: str,
+    event_factory: Callable[..., Event],
+) -> None:
+    event = event_factory(
+        event_code="SUM-1",
+        name="Jazz Fest",
+        venue="Blue Note",
+        seats_available=10,
+    )
+    book_resp = client.post(
+        f"/api/events/{event.id}/book",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"tickets": 1},
+    )
+    assert book_resp.status_code == 201
+
+    response = client.get(
+        "/api/bookings/me",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    summary = response.json()[0]["event"]
+    assert summary["id"] == str(event.id)
+    assert summary["event_code"] == "SUM-1"
+    assert summary["name"] == "Jazz Fest"
+    assert summary["venue"] == "Blue Note"
+    assert summary["category"] == "concert"
+    assert "starts_at" in summary
