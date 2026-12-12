@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, field_validator
 
-from app.models.event import EventCategory
+from app.models.event import Event, EventCategory
 
 
 class EventCreate(BaseModel):
@@ -46,5 +46,25 @@ class EventResponse(BaseModel):
     starts_at: datetime
     ticket_price: Decimal
     seats_available: int
+    has_started: bool
+    is_sold_out: bool
     created_at: datetime
     updated_at: datetime
+
+    @classmethod
+    def from_event(cls, event: Event, now: datetime) -> "EventResponse":
+        """Build response schema including clock-derived flags."""
+        return cls(
+            id=event.id,
+            event_code=event.event_code,
+            name=event.name,
+            venue=event.venue,
+            category=event.category,
+            starts_at=event.starts_at,
+            ticket_price=event.ticket_price,
+            seats_available=event.seats_available,
+            has_started=event.has_started(now),
+            is_sold_out=event.is_sold_out,
+            created_at=event.created_at,
+            updated_at=event.updated_at,
+        )
