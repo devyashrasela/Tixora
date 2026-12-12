@@ -154,3 +154,24 @@ def test_create_event_rejects_duplicate_event_code(
     )
     assert second.status_code == 409
     assert second.json()["code"] == "EVENT_CODE_EXISTS"
+
+
+def test_create_event_rejects_past_starts_at(
+    client: TestClient, admin_token: str
+) -> None:
+    response = client.post(
+        "/api/events",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={
+            "event_code": "PAST-2026",
+            "name": "Past Event",
+            "venue": "Bengaluru",
+            "category": "conference",
+            "starts_at": _future_iso(-1),
+            "ticket_price": "99.99",
+            "seats_available": 50,
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
