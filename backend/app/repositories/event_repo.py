@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,6 +12,10 @@ class EventRepository:
 
     def __init__(self, db: Session) -> None:
         self._db = db
+
+    def get_by_id(self, event_id: UUID) -> Event | None:
+        stmt = select(Event).where(Event.id == event_id)
+        return self._db.execute(stmt).scalar_one_or_none()
 
     def get_by_code(self, event_code: str) -> Event | None:
         stmt = select(Event).where(Event.event_code == event_code)

@@ -1,9 +1,11 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, status
 
 from app.api.deps import get_clock, get_current_user, get_event_service, require_admin
 from app.core.clock import Clock
 from app.models.user import User
-from app.schemas.event import EventCreate, EventResponse
+from app.schemas.event import EventCreate, EventResponse, EventUpdate
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events", tags=["Events"])
@@ -30,4 +32,17 @@ def create_event(
 ) -> EventResponse:
     """Create a new event."""
     event = event_service.create_event(data)
+    return EventResponse.from_event(event, clock.now())
+
+
+@router.put("/{event_id}", response_model=EventResponse)
+def update_event(
+    event_id: UUID,
+    data: EventUpdate,
+    _user: User = Depends(get_current_user),
+    event_service: EventService = Depends(get_event_service),
+    clock: Clock = Depends(get_clock),
+) -> EventResponse:
+    """Update editable fields of an event."""
+    event = event_service.update_event(event_id, data)
     return EventResponse.from_event(event, clock.now())

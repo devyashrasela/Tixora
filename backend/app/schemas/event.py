@@ -7,8 +7,8 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, fie
 from app.models.event import Event, EventCategory
 
 
-class EventCreate(BaseModel):
-    """Request payload for creating an event."""
+class EventEditableFields(BaseModel):
+    """Editable event fields shared by create and update."""
 
     event_code: str = Field(pattern=r"^[A-Z0-9][A-Z0-9_-]{1,31}$")
     name: str = Field(min_length=1, max_length=150)
@@ -16,7 +16,6 @@ class EventCreate(BaseModel):
     category: EventCategory
     starts_at: AwareDatetime
     ticket_price: Decimal = Field(ge=0)
-    seats_available: StrictInt = Field(ge=0, le=1_000_000)
 
     @field_validator("event_code", mode="before")
     @classmethod
@@ -31,6 +30,16 @@ class EventCreate(BaseModel):
         if isinstance(value, str):
             return value.strip()
         return value
+
+
+class EventCreate(EventEditableFields):
+    """Request payload for creating an event."""
+
+    seats_available: StrictInt = Field(ge=0, le=1_000_000)
+
+
+class EventUpdate(EventEditableFields):
+    """Request payload for updating editable event fields (never alters seats)."""
 
 
 class EventResponse(BaseModel):

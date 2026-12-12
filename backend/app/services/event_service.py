@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -5,7 +7,7 @@ from app.core.clock import Clock
 from app.exceptions import ConflictError, DomainValidationError
 from app.models.event import Event
 from app.repositories.event_repo import EventRepository
-from app.schemas.event import EventCreate
+from app.schemas.event import EventCreate, EventUpdate
 
 
 class EventService:
@@ -46,3 +48,18 @@ class EventService:
     def list_upcoming(self) -> list[Event]:
         """Return all upcoming events."""
         return self._event_repo.list_upcoming(self._clock.now())
+
+    def update_event(self, event_id: UUID, data: EventUpdate) -> Event:
+        """Replace all editable fields of an event without altering seats_available."""
+        event = self._event_repo.get_by_id(event_id)
+        assert event is not None
+        event.event_code = data.event_code
+        event.name = data.name
+        event.venue = data.venue
+        event.category = data.category
+        event.starts_at = data.starts_at
+        event.ticket_price = data.ticket_price
+        event.updated_at = self._clock.now()
+        self._db.commit()
+        self._db.refresh(event)
+        return event
