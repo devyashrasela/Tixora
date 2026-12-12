@@ -6,7 +6,7 @@ const PILLS = [
 
 export default function StatusPills({ active, onChange }) {
   return (
-    <div className="inline-flex gap-1.5 rounded-pill border border-white/20 bg-black/25 p-1">
+    <div className="inline-flex gap-1.5 rounded-full border border-line bg-white p-1">
       {PILLS.map((pill) => {
         const isSelected = active === pill.value;
         return (
@@ -14,10 +14,10 @@ export default function StatusPills({ active, onChange }) {
             key={pill.value}
             type="button"
             onClick={() => onChange(pill.value)}
-            className={`rounded-pill px-3.5 py-1 text-xs font-semibold transition ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
               isSelected
-                ? "bg-white text-aurora-ink shadow-sm"
-                : "text-white/80 hover:text-white"
+                ? "bg-brand-tint text-brand"
+                : "text-mute hover:text-ink"
             }`}
           >
             {pill.label}

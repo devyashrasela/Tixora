@@ -14,7 +14,7 @@ export default function AccountLayout({ title, action, children }) {
           </div>
           <section className="space-y-6 lg:col-span-9">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <h1 className="text-2xl font-extrabold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 {title}
               </h1>
               {action}

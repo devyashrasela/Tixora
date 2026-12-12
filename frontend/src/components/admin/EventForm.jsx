@@ -101,7 +101,7 @@ export default function EventForm({ isOpen, initialEvent, onClose, onSave }) {
         {serverError && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-400/40 bg-rose-500/20 px-4 py-2.5 text-sm text-rose-100"
+            className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm text-rose-800"
           >
             {serverError}
           </div>
@@ -154,7 +154,7 @@ export default function EventForm({ isOpen, initialEvent, onClose, onSave }) {
           />
           <Input
             id="evt-price"
-            label="Ticket price ($)"
+            label="Ticket price (₹)"
             type="number"
             min="0"
             step="0.01"
@@ -178,7 +178,7 @@ export default function EventForm({ isOpen, initialEvent, onClose, onSave }) {
         )}
 
         <div className="flex justify-end gap-3 pt-2">
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
+          <Button variant="outline" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
           <Button type="submit" disabled={submitting}>

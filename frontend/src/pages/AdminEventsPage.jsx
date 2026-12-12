@@ -88,7 +88,7 @@ export default function AdminEventsPage() {
         <Skeleton className="h-64" />
       ) : error ? (
         <Card className="p-6 text-center">
-          <p className="text-sm text-rose-200">{error}</p>
+          <p className="text-sm text-rose-700">{error}</p>
           <Button className="mt-4" size="sm" onClick={reload}>
             Retry
           </Button>

@@ -37,8 +37,8 @@ export default function AddSeatsModal({ event, onClose, onConfirm }) {
   return (
     <Modal isOpen={Boolean(event)} onClose={onClose} title="Add seats" maxWidth="max-w-sm">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-xs text-white/80">
-          Add capacity to <span className="font-bold text-white">{event.name}</span>{" "}
+        <p className="text-xs text-mute">
+          Add capacity to <span className="font-bold text-ink">{event.name}</span>{" "}
           (currently {event.seats_available} left).
         </p>
 
@@ -54,7 +54,7 @@ export default function AddSeatsModal({ event, onClose, onConfirm }) {
         />
 
         <div className="flex justify-end gap-3">
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
+          <Button variant="outline" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
           <Button type="submit" disabled={submitting}>

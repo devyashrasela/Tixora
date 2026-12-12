@@ -10,13 +10,13 @@ export default function NotFoundPage() {
       <TopBar />
       <main className="mx-auto flex w-full max-w-lg flex-1 items-center px-4 py-16">
         <Card className="w-full p-8 text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-white/60">
+          <p className="text-xs font-bold uppercase tracking-widest text-mute">
             404
           </p>
-          <h1 className="mt-2 text-2xl font-extrabold text-white">
+          <h1 className="mt-2 text-2xl font-extrabold text-ink">
             Page not found
           </h1>
-          <p className="mt-2 text-sm text-white/75">
+          <p className="mt-2 text-sm text-mute">
             The page you requested does not exist or has moved.
           </p>
           <div className="mt-6">
