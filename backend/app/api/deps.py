@@ -11,9 +11,11 @@ from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.exceptions import ForbiddenError, UnauthorizedError
 from app.models.user import User, UserRole
+from app.repositories.booking_repo import BookingRepository
 from app.repositories.event_repo import EventRepository
 from app.repositories.user_repo import UserRepository
 from app.services.auth_service import AuthService
+from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
 _bearer_scheme = HTTPBearer(auto_error=False)
@@ -93,3 +95,23 @@ def get_event_service(
 ) -> EventService:
     """Provide an EventService instance."""
     return EventService(db=db, event_repo=event_repo, clock=clock)
+
+
+def get_booking_repo(db: Session = Depends(get_db)) -> BookingRepository:
+    """Provide a BookingRepository bound to the request session."""
+    return BookingRepository(db)
+
+
+def get_booking_service(
+    db: Session = Depends(get_db),
+    event_repo: EventRepository = Depends(get_event_repo),
+    booking_repo: BookingRepository = Depends(get_booking_repo),
+    clock: Clock = Depends(get_clock),
+) -> BookingService:
+    """Provide a BookingService instance."""
+    return BookingService(
+        db=db,
+        event_repo=event_repo,
+        booking_repo=booking_repo,
+        clock=clock,
+    )

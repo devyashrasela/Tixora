@@ -5,11 +5,19 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, status
 from pydantic import AwareDatetime
 
-from app.api.deps import get_clock, get_current_user, get_event_service, require_admin
+from app.api.deps import (
+    get_booking_service,
+    get_clock,
+    get_current_user,
+    get_event_service,
+    require_admin,
+)
 from app.core.clock import Clock
 from app.models.event import EventCategory
 from app.models.user import User
+from app.schemas.booking import BookRequest, BookingResponse
 from app.schemas.event import EventCreate, EventResponse, EventUpdate
+from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events", tags=["Events"])
@@ -87,3 +95,19 @@ def delete_event(
 ) -> None:
     """Delete an event."""
     event_service.delete_event(event_id)
+
+
+@router.post(
+    "/{event_id}/book",
+    response_model=BookingResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def book_event(
+    event_id: UUID,
+    data: BookRequest,
+    current_user: User = Depends(get_current_user),
+    booking_service: BookingService = Depends(get_booking_service),
+) -> BookingResponse:
+    """Book tickets for an upcoming event."""
+    booking = booking_service.book_tickets(current_user, event_id, data.tickets)
+    return BookingResponse.model_validate(booking)

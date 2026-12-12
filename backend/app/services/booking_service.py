@@ -1,0 +1,43 @@
+from decimal import Decimal
+from uuid import UUID
+
+from sqlalchemy.orm import Session
+
+from app.core.clock import Clock
+from app.models.booking import Booking, BookingStatus
+from app.models.user import User
+from app.repositories.booking_repo import BookingRepository
+from app.repositories.event_repo import EventRepository
+
+
+class BookingService:
+    """Business logic for ticket bookings and cancellations."""
+
+    def __init__(
+        self,
+        db: Session,
+        event_repo: EventRepository,
+        booking_repo: BookingRepository,
+        clock: Clock,
+    ) -> None:
+        self._db = db
+        self._event_repo = event_repo
+        self._booking_repo = booking_repo
+        self._clock = clock
+
+    def book_tickets(self, user: User, event_id: UUID, tickets: int) -> Booking:
+        """Book tickets using plain read-check-decrement (upgraded in Cycle 5.6)."""
+        event = self._event_repo.get_by_id(event_id)
+        assert event is not None
+        event.seats_available -= tickets
+        booking = Booking(
+            user_id=user.id,
+            event_id=event.id,
+            tickets=tickets,
+            total_price=Decimal("0.00"),
+            booked_at=self._clock.now(),
+            status=BookingStatus.CONFIRMED,
+        )
+        created = self._booking_repo.create(booking)
+        self._db.commit()
+        return created
