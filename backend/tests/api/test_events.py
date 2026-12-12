@@ -493,3 +493,18 @@ def test_add_seats_rejects_invalid_counts(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_add_seats_rejects_over_1_000_000(
+    client: TestClient, admin_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event = event_factory(event_code="ADD-CAP-1", seats_available=10)
+
+    response = client.post(
+        f"/api/events/{event.id}/add-seats",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={"seats": 1_000_001},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
