@@ -76,3 +76,28 @@ def test_search_by_category(
 
     assert response.status_code == 200
     assert [item["event_code"] for item in response.json()] == [match.event_code]
+
+
+def test_search_by_inclusive_date_range(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    now = datetime.now(UTC)
+    d_from = now + timedelta(days=2)
+    d_to = now + timedelta(days=5)
+
+    event_factory(event_code="DATE-BEFORE", starts_at=now + timedelta(days=1))
+    on_start = event_factory(event_code="DATE-START", starts_at=d_from)
+    on_end = event_factory(event_code="DATE-END", starts_at=d_to)
+    event_factory(event_code="DATE-AFTER", starts_at=now + timedelta(days=6))
+
+    response = client.get(
+        "/api/events/search",
+        params={"date_from": d_from.isoformat(), "date_to": d_to.isoformat()},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    assert [item["event_code"] for item in response.json()] == [
+        on_start.event_code,
+        on_end.event_code,
+    ]
