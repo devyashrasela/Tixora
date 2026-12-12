@@ -329,3 +329,35 @@ def test_non_owner_cannot_cancel_booking(
     assert cancel_resp.json()["code"] == "FORBIDDEN"
     db_session.refresh(event)
     assert event.seats_available == 8
+
+
+def test_cancel_already_cancelled_booking_returns_409(
+    client: TestClient,
+    user_token: str,
+    event_factory: Callable[..., Event],
+    db_session: Session,
+) -> None:
+    event = event_factory(seats_available=10)
+    book_resp = client.post(
+        f"/api/events/{event.id}/book",
+        json={"tickets": 3},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+    assert book_resp.status_code == 201
+    booking_id = book_resp.json()["id"]
+
+    first_cancel = client.post(
+        f"/api/bookings/{booking_id}/cancel",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+    assert first_cancel.status_code == 200
+
+    second_cancel = client.post(
+        f"/api/bookings/{booking_id}/cancel",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert second_cancel.status_code == 409
+    assert second_cancel.json()["code"] == "BOOKING_ALREADY_CANCELLED"
+    db_session.refresh(event)
+    assert event.seats_available == 10
