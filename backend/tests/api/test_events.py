@@ -324,3 +324,24 @@ def test_update_missing_event_returns_404(
 
     assert response.status_code == 404
     assert response.json()["code"] == "NOT_FOUND"
+
+
+def test_update_event_rejects_past_starts_at(
+    client: TestClient, admin_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event = event_factory(event_code="UPD-PAST-1")
+    response = client.put(
+        f"/api/events/{event.id}",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={
+            "event_code": "UPD-PAST-1",
+            "name": "Past Update",
+            "venue": "Main Hall",
+            "category": "conference",
+            "starts_at": _future_iso(-1),
+            "ticket_price": "50.00",
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
