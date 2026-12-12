@@ -157,3 +157,27 @@ def test_login_returns_jwt_with_only_sub_and_exp(client: TestClient) -> None:
     )
     assert set(claims.keys()) == {"sub", "exp"}
     assert claims["sub"] == user_id
+
+
+def test_login_returns_identical_401_for_unknown_email_and_wrong_password(
+    client: TestClient,
+) -> None:
+    reg = client.post(
+        "/api/auth/register",
+        json={"name": "Bob", "email": "bob2@example.com", "password": "password123"},
+    )
+    assert reg.status_code == 201
+
+    unknown = client.post(
+        "/api/auth/login",
+        json={"email": "nobody@example.com", "password": "password123"},
+    )
+    wrong_pw = client.post(
+        "/api/auth/login",
+        json={"email": "bob2@example.com", "password": "wrongpassword"},
+    )
+
+    assert unknown.status_code == 401
+    assert wrong_pw.status_code == 401
+    assert unknown.json() == wrong_pw.json()
+    assert unknown.json()["code"] == "INVALID_CREDENTIALS"
