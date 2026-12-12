@@ -253,3 +253,33 @@ def test_list_events_includes_derived_flags(
     assert by_code["OPEN-1"]["is_sold_out"] is False
     assert by_code["FULL-1"]["has_started"] is False
     assert by_code["FULL-1"]["is_sold_out"] is True
+
+
+def test_admin_can_update_event_without_altering_seats(
+    client: TestClient, admin_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event = event_factory(event_code="OLD-1", seats_available=42)
+    new_start = _future_iso(20)
+
+    response = client.put(
+        f"/api/events/{event.id}",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={
+            "event_code": "new-1",
+            "name": "Updated Name",
+            "venue": "New Venue",
+            "category": "sports",
+            "starts_at": new_start,
+            "ticket_price": "125.00",
+            "seats_available": 999,
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["event_code"] == "NEW-1"
+    assert body["name"] == "Updated Name"
+    assert body["venue"] == "New Venue"
+    assert body["category"] == "sports"
+    assert body["ticket_price"] == "125.00"
+    assert body["seats_available"] == 42
