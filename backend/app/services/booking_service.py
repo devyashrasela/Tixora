@@ -63,6 +63,10 @@ class BookingService:
             raise NotFoundError("Booking not found", code="NOT_FOUND")
         if booking.user_id != user.id:
             raise ForbiddenError("Cannot cancel another user's booking", code="FORBIDDEN")
+        if booking.status != BookingStatus.CONFIRMED:
+            raise ConflictError(
+                "Booking is already cancelled", code="BOOKING_ALREADY_CANCELLED"
+            )
         booking.status = BookingStatus.CANCELLED
         booking.cancelled_at = now
         booking.event.seats_available += booking.tickets
