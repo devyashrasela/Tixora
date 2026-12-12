@@ -50,3 +50,7 @@ class BookingService:
         created = self._booking_repo.create(booking)
         self._db.commit()
         return created
+
+    def list_user_bookings(self, user: User) -> list[Booking]:
+        """Return bookings belonging to the given user."""
+        return self._booking_repo.list_by_user(user.id)

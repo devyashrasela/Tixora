@@ -21,3 +21,7 @@ class BookingRepository:
         self._db.flush()
         self._db.refresh(booking)
         return booking
+
+    def list_by_user(self, user_id: UUID) -> list[Booking]:
+        stmt = select(Booking).where(Booking.user_id == user_id)
+        return list(self._db.execute(stmt).scalars().all())
