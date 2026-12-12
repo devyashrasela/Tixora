@@ -156,3 +156,47 @@ def test_search_rejects_min_price_greater_than_max_price(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_search_with_combined_filters(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    now = datetime.now(UTC)
+    target = event_factory(
+        event_code="COMB-1",
+        name="Rock Concert",
+        venue="Stadium",
+        category=EventCategory.CONCERT,
+        starts_at=now + timedelta(days=3),
+        ticket_price=Decimal("75.00"),
+    )
+    event_factory(
+        event_code="COMB-2",
+        name="Rock Concert",
+        venue="Club",
+        category=EventCategory.CONCERT,
+        starts_at=now + timedelta(days=3),
+        ticket_price=Decimal("75.00"),
+    )
+    event_factory(
+        event_code="COMB-3",
+        name="Rock Concert",
+        venue="Stadium",
+        category=EventCategory.CONCERT,
+        starts_at=now + timedelta(days=3),
+        ticket_price=Decimal("200.00"),
+    )
+
+    response = client.get(
+        "/api/events/search",
+        params={
+            "q": "rock",
+            "venue": "stadium",
+            "category": "concert",
+            "max_price": "100.00",
+        },
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    assert [item["event_code"] for item in response.json()] == [target.event_code]
