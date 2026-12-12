@@ -217,3 +217,20 @@ def test_list_events_includes_sold_out_events(
     assert response.status_code == 200
     codes = [item["event_code"] for item in response.json()]
     assert sold_out.event_code in codes
+
+
+def test_list_events_sorts_by_starts_at_ascending(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    now = datetime.now(UTC)
+    later = event_factory(event_code="LATER-1", starts_at=now + timedelta(days=5))
+    sooner = event_factory(event_code="SOONER-1", starts_at=now + timedelta(days=1))
+
+    response = client.get(
+        "/api/events",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    codes = [item["event_code"] for item in response.json()]
+    assert codes == [sooner.event_code, later.event_code]
