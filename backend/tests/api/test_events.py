@@ -382,3 +382,17 @@ def test_admin_can_delete_event(
 
     assert response.status_code == 204
     assert response.content == b""
+
+
+def test_non_admin_cannot_delete_event(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event = event_factory(event_code="DEL-USER-1")
+
+    response = client.delete(
+        f"/api/events/{event.id}",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "FORBIDDEN"
