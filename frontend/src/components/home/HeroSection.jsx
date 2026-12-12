@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
-import GlassCard from "../ui/GlassCard.jsx";
+import Card from "../ui/Card.jsx";
 import Button from "../ui/Button.jsx";
 
 export default function HeroSection() {
   return (
-    <GlassCard className="p-8 text-center sm:p-12">
+    <Card className="p-8 text-center sm:p-12">
       <span className="inline-block rounded-pill border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/90">
         Live Events &amp; Instant Tickets
       </span>
@@ -26,6 +26,6 @@ export default function HeroSection() {
           </Button>
         </Link>
       </div>
-    </GlassCard>
+    </Card>
   );
 }

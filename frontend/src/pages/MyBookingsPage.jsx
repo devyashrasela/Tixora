@@ -5,7 +5,7 @@ import BookingGrid from "../components/bookings/BookingGrid.jsx";
 import TicketStubModal from "../components/bookings/TicketStubModal.jsx";
 import ConfirmDialog from "../components/ui/ConfirmDialog.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
-import GlassCard from "../components/ui/GlassCard.jsx";
+import Card from "../components/ui/Card.jsx";
 import Button from "../components/ui/Button.jsx";
 import Toast from "../components/ui/Toast.jsx";
 import { useBookings } from "../hooks/useBookings.js";
@@ -59,12 +59,12 @@ export default function MyBookingsPage() {
           ))}
         </div>
       ) : error ? (
-        <GlassCard className="p-6 text-center">
+        <Card className="p-6 text-center">
           <p className="text-sm text-rose-200">{error}</p>
           <Button className="mt-4" size="sm" onClick={reload}>
             Retry
           </Button>
-        </GlassCard>
+        </Card>
       ) : (
         <BookingGrid
           bookings={filteredBookings}

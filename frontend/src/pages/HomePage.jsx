@@ -7,7 +7,7 @@ import EventCarousel from "../components/events/EventCarousel.jsx";
 import EventGrid from "../components/events/EventGrid.jsx";
 import BookTicketsModal from "../components/events/BookTicketsModal.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
-import GlassCard from "../components/ui/GlassCard.jsx";
+import Card from "../components/ui/Card.jsx";
 import Button from "../components/ui/Button.jsx";
 import Toast from "../components/ui/Toast.jsx";
 import { useAuth } from "../hooks/useAuth.js";
@@ -75,9 +75,9 @@ export default function HomePage() {
         ) : loading ? (
           <div className="space-y-4">
             {slowNotice && (
-              <GlassCard className="px-4 py-3 text-xs text-amber-200">
+              <Card className="px-4 py-3 text-xs text-amber-800">
                 Server is waking up — this may take up to a minute on free-tier hosting.
-              </GlassCard>
+              </Card>
             )}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {[1, 2, 3, 4].map((n) => (
@@ -86,12 +86,12 @@ export default function HomePage() {
             </div>
           </div>
         ) : error ? (
-          <GlassCard className="p-6 text-center">
-            <p className="text-sm text-rose-200">{error}</p>
+          <Card className="p-6 text-center">
+            <p className="text-sm text-rose-700">{error}</p>
             <Button className="mt-4" size="sm" onClick={reload}>
               Retry
             </Button>
-          </GlassCard>
+          </Card>
         ) : filtering ? (
           <section className="space-y-4">
             <div className="flex items-center justify-between">

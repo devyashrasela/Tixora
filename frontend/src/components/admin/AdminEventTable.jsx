@@ -1,5 +1,5 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import GlassCard from "../ui/GlassCard.jsx";
+import Card from "../ui/Card.jsx";
 import Button from "../ui/Button.jsx";
 import Badge from "../ui/Badge.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
@@ -23,7 +23,7 @@ export default function AdminEventTable({
   }
 
   return (
-    <GlassCard className="overflow-hidden">
+    <Card className="overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-white/15 bg-black/25 text-xs uppercase tracking-wider text-white/70">
@@ -92,6 +92,6 @@ export default function AdminEventTable({
           </tbody>
         </table>
       </div>
-    </GlassCard>
+    </Card>
   );
 }

@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { CalendarDays, LogOut, Ticket } from "lucide-react";
-import GlassCard from "../ui/GlassCard.jsx";
+import Card from "../ui/Card.jsx";
 import { useAuth } from "../../hooks/useAuth.js";
 import { getInitial } from "../../utils/format.js";
 
@@ -21,7 +21,7 @@ export default function AccountSidebar() {
     }`;
 
   return (
-    <GlassCard as="aside" className="p-5">
+    <Card as="aside" className="p-5">
       <div className="flex items-center gap-3 border-b border-white/15 pb-4">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/20 text-base font-bold text-white">
           {getInitial(user?.name, user?.email)}
@@ -55,6 +55,6 @@ export default function AccountSidebar() {
           <span>Log out</span>
         </button>
       </nav>
-    </GlassCard>
+    </Card>
   );
 }

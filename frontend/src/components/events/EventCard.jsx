@@ -1,5 +1,5 @@
 import { MapPin, Ticket } from "lucide-react";
-import GlassCard from "../ui/GlassCard.jsx";
+import Card from "../ui/Card.jsx";
 import Button from "../ui/Button.jsx";
 import CategoryCover from "./CategoryCover.jsx";
 import { formatCurrency, formatDateBadge, formatEventDate } from "../../utils/format.js";
@@ -10,9 +10,9 @@ export default function EventCard({ event, onBook }) {
   const bookState = getBookButtonState(event);
 
   return (
-    <GlassCard
+    <Card
       as="article"
-      className="flex w-72 shrink-0 snap-start flex-col overflow-hidden transition hover:border-white/40 sm:w-auto"
+      className="flex w-72 shrink-0 snap-start flex-col overflow-hidden transition sm:w-auto"
     >
       <div className="relative">
         <CategoryCover category={event.category} className="h-36 w-full" />
@@ -58,6 +58,6 @@ export default function EventCard({ event, onBook }) {
           </Button>
         </div>
       </div>
-    </GlassCard>
+    </Card>
   );
 }

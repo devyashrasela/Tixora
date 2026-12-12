@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import GlassCard from "../ui/GlassCard.jsx";
+import Card from "../ui/Card.jsx";
 
 const FAQ_ITEMS = [
   {
@@ -29,7 +29,7 @@ export default function FaqAccordion() {
         {FAQ_ITEMS.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
-            <GlassCard key={item.q} className="overflow-hidden">
+            <Card key={item.q} className="overflow-hidden">
               <button
                 type="button"
                 aria-expanded={isOpen}
@@ -48,7 +48,7 @@ export default function FaqAccordion() {
                   {item.a}
                 </div>
               )}
-            </GlassCard>
+            </Card>
           );
         })}
       </div>

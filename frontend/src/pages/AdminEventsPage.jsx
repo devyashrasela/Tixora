@@ -7,7 +7,7 @@ import AddSeatsModal from "../components/admin/AddSeatsModal.jsx";
 import DeleteEventDialog from "../components/admin/DeleteEventDialog.jsx";
 import Button from "../components/ui/Button.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
-import GlassCard from "../components/ui/GlassCard.jsx";
+import Card from "../components/ui/Card.jsx";
 import Toast from "../components/ui/Toast.jsx";
 import {
   addEventSeats,
@@ -87,12 +87,12 @@ export default function AdminEventsPage() {
       {loading ? (
         <Skeleton className="h-64" />
       ) : error ? (
-        <GlassCard className="p-6 text-center">
+        <Card className="p-6 text-center">
           <p className="text-sm text-rose-200">{error}</p>
           <Button className="mt-4" size="sm" onClick={reload}>
             Retry
           </Button>
-        </GlassCard>
+        </Card>
       ) : (
         <AdminEventTable
           events={events}

@@ -1,4 +1,4 @@
-import GlassCard from "../ui/GlassCard.jsx";
+import Card from "../ui/Card.jsx";
 import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 import CategoryCover from "../events/CategoryCover.jsx";
@@ -10,7 +10,7 @@ export default function BookingCard({ booking, onViewDetails, onCancel }) {
   const event = booking.event;
 
   return (
-    <GlassCard className="flex flex-col overflow-hidden">
+    <Card className="flex flex-col overflow-hidden">
       <div className="flex gap-4 p-4">
         <CategoryCover
           category={event?.category}
@@ -51,6 +51,6 @@ export default function BookingCard({ booking, onViewDetails, onCancel }) {
           View details
         </Button>
       </div>
-    </GlassCard>
+    </Card>
   );
 }

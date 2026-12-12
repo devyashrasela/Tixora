@@ -1,4 +1,4 @@
-import GlassCard from "../ui/GlassCard.jsx";
+import Card from "../ui/Card.jsx";
 import Input from "../ui/Input.jsx";
 import Button from "../ui/Button.jsx";
 
@@ -10,7 +10,7 @@ export default function FilterPopover({ isOpen, filters, onChange, onClear, onCl
   }
 
   return (
-    <GlassCard className="fixed inset-x-4 bottom-4 z-40 p-5 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
+    <Card className="fixed inset-x-4 bottom-4 z-40 p-5 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-bold text-white">Filters</h3>
         <button
@@ -73,6 +73,6 @@ export default function FilterPopover({ isOpen, filters, onChange, onClear, onCl
           Clear
         </Button>
       </div>
-    </GlassCard>
+    </Card>
   );
 }

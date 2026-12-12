@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import GlassCard from "../components/ui/GlassCard.jsx";
+import Card from "../components/ui/Card.jsx";
 import Input from "../components/ui/Input.jsx";
 import Button from "../components/ui/Button.jsx";
 import { useAuth } from "../hooks/useAuth.js";
@@ -33,7 +33,7 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-10rem)] max-w-md items-center px-4 py-12">
-      <GlassCard className="w-full p-8">
+      <Card className="w-full p-8">
         <h1 className="text-2xl font-extrabold tracking-tight text-white">
           Welcome back
         </h1>
@@ -82,7 +82,7 @@ export default function LoginPage() {
             Create an account
           </Link>
         </p>
-      </GlassCard>
+      </Card>
     </div>
   );
 }
