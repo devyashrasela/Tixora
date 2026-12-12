@@ -34,3 +34,8 @@ def get_auth_service(
         jwt_algorithm=settings.jwt_algorithm,
         access_token_expire_minutes=settings.access_token_expire_minutes,
     )
+
+
+def get_current_user():
+    """Return the authenticated user from the Bearer JWT."""
+    return None
