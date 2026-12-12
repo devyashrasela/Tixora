@@ -55,6 +55,6 @@ class BookingResponse(BaseModel):
             booked_at=booking.booked_at,
             status=booking.status,
             cancelled_at=booking.cancelled_at,
-            can_cancel=True,
+            can_cancel=booking.status == BookingStatus.CONFIRMED,
             event=EventSummary.model_validate(booking.event),
         )
