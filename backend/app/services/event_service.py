@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.clock import Clock
 from app.exceptions import ConflictError, DomainValidationError, NotFoundError
 from app.models.event import Event, EventCategory
+from app.repositories.booking_repo import BookingRepository
 from app.repositories.event_repo import EventRepository
 from app.schemas.event import EventCreate, EventUpdate
 
@@ -15,10 +16,17 @@ from app.schemas.event import EventCreate, EventUpdate
 class EventService:
     """Business logic for event management."""
 
-    def __init__(self, db: Session, event_repo: EventRepository, clock: Clock) -> None:
+    def __init__(
+        self,
+        db: Session,
+        event_repo: EventRepository,
+        clock: Clock,
+        booking_repo: BookingRepository | None = None,
+    ) -> None:
         self._db = db
         self._event_repo = event_repo
         self._clock = clock
+        self._booking_repo = booking_repo
 
     def create_event(self, data: EventCreate) -> Event:
         """Create and persist a new event."""
@@ -106,9 +114,17 @@ class EventService:
         return event
 
     def delete_event(self, event_id: UUID) -> None:
-        """Delete an event."""
+        """Delete an event if it has no bookings."""
         event = self._event_repo.get_by_id(event_id)
         if event is None:
             raise NotFoundError("Event not found", code="NOT_FOUND")
-        self._event_repo.delete(event)
-        self._db.commit()
+        if self._booking_repo is not None and self._booking_repo.exists_for_event(event_id):
+            raise ConflictError("Cannot delete event with existing bookings", code="EVENT_HAS_BOOKINGS")
+        try:
+            self._event_repo.delete(event)
+            self._db.commit()
+        except IntegrityError as exc:
+            self._db.rollback()
+            raise ConflictError(
+                "Cannot delete event with existing bookings", code="EVENT_HAS_BOOKINGS"
+            ) from exc

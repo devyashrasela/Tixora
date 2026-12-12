@@ -88,18 +88,24 @@ def get_event_repo(db: Session = Depends(get_db)) -> EventRepository:
     return EventRepository(db)
 
 
-def get_event_service(
-    db: Session = Depends(get_db),
-    event_repo: EventRepository = Depends(get_event_repo),
-    clock: Clock = Depends(get_clock),
-) -> EventService:
-    """Provide an EventService instance."""
-    return EventService(db=db, event_repo=event_repo, clock=clock)
-
-
 def get_booking_repo(db: Session = Depends(get_db)) -> BookingRepository:
     """Provide a BookingRepository bound to the request session."""
     return BookingRepository(db)
+
+
+def get_event_service(
+    db: Session = Depends(get_db),
+    event_repo: EventRepository = Depends(get_event_repo),
+    booking_repo: BookingRepository = Depends(get_booking_repo),
+    clock: Clock = Depends(get_clock),
+) -> EventService:
+    """Provide an EventService instance."""
+    return EventService(
+        db=db,
+        event_repo=event_repo,
+        booking_repo=booking_repo,
+        clock=clock,
+    )
 
 
 def get_booking_service(
