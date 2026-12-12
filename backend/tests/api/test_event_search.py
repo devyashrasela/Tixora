@@ -126,3 +126,20 @@ def test_search_rejects_naive_or_inverted_dates(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_search_by_price_range(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event_factory(event_code="P-LOW", ticket_price=Decimal("10.00"))
+    mid = event_factory(event_code="P-MID", ticket_price=Decimal("50.00"))
+    event_factory(event_code="P-HIGH", ticket_price=Decimal("200.00"))
+
+    response = client.get(
+        "/api/events/search",
+        params={"min_price": "25.00", "max_price": "100.00"},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    assert [item["event_code"] for item in response.json()] == [mid.event_code]
