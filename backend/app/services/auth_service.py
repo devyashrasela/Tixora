@@ -1,7 +1,9 @@
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
 from app.core.security import hash_password
+from app.exceptions import ConflictError
 from app.models.user import User, UserRole
 from app.repositories.user_repo import UserRepository
 from app.schemas.auth import RegisterRequest
@@ -24,6 +26,9 @@ class AuthService:
 
     def register(self, data: RegisterRequest) -> User:
         """Create and persist a new user account."""
+        if self._user_repo.get_by_email(data.email) is not None:
+            raise ConflictError("Email is already registered", code="EMAIL_TAKEN")
+
         user = User(
             name=data.name,
             email=data.email,
@@ -31,6 +36,10 @@ class AuthService:
             role=UserRole.USER,
             created_at=self._clock.now(),
         )
-        created = self._user_repo.create(user)
-        self._db.commit()
+        try:
+            created = self._user_repo.create(user)
+            self._db.commit()
+        except IntegrityError as exc:
+            self._db.rollback()
+            raise ConflictError("Email is already registered", code="EMAIL_TAKEN") from exc
         return created

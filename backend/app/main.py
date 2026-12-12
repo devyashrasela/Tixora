@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes.auth import router as auth_router
+from app.exceptions import AppError
 
 
 def _parse_allowed_origins() -> list[str]:
@@ -25,6 +26,14 @@ app.add_middleware(
 
 
 app.include_router(auth_router)
+
+
+@app.exception_handler(AppError)
+def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail, "code": exc.code},
+    )
 
 
 @app.exception_handler(RequestValidationError)
