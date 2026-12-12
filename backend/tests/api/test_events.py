@@ -234,3 +234,22 @@ def test_list_events_sorts_by_starts_at_ascending(
     assert response.status_code == 200
     codes = [item["event_code"] for item in response.json()]
     assert codes == [sooner.event_code, later.event_code]
+
+
+def test_list_events_includes_derived_flags(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event_factory(event_code="OPEN-1", seats_available=10)
+    event_factory(event_code="FULL-1", seats_available=0)
+
+    response = client.get(
+        "/api/events",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    by_code = {item["event_code"]: item for item in response.json()}
+    assert by_code["OPEN-1"]["has_started"] is False
+    assert by_code["OPEN-1"]["is_sold_out"] is False
+    assert by_code["FULL-1"]["has_started"] is False
+    assert by_code["FULL-1"]["is_sold_out"] is True
