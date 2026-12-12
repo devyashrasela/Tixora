@@ -29,3 +29,17 @@ def test_invalid_register_payload_returns_uniform_error_shape(client: TestClient
     assert body["code"] == "VALIDATION_ERROR"
     assert isinstance(body["detail"], str)
     assert len(body["detail"]) > 0
+
+
+def test_register_normalizes_email(client: TestClient) -> None:
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Alice",
+            "email": "  Alice.Smith@Example.COM ",
+            "password": "password123",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["email"] == "alice.smith@example.com"
