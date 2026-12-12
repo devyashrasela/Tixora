@@ -152,3 +152,24 @@ def test_booking_insufficient_seats_returns_409_and_leaves_seats_unchanged(
     assert response.json()["code"] == "INSUFFICIENT_SEATS"
     db_session.refresh(event)
     assert event.seats_available == 2
+
+
+def test_booking_started_event_returns_409(
+    client: TestClient,
+    user_token: str,
+    event_factory: Callable[..., Event],
+) -> None:
+    started = event_factory(
+        event_code="STARTED-1",
+        starts_at=datetime.now(UTC) - timedelta(minutes=1),
+        seats_available=10,
+    )
+
+    response = client.post(
+        f"/api/events/{started.id}/book",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"tickets": 1},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "EVENT_STARTED"
