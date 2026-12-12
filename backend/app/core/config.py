@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     test_database_url: str = ""
     allowed_origins: str = "http://localhost:5173"
     bcrypt_rounds: int = 12
+    jwt_secret: str = ""
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 1440
 
     @field_validator("database_url", "test_database_url", mode="before")
     @classmethod

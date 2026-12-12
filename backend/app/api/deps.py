@@ -30,4 +30,7 @@ def get_auth_service(
         user_repo=user_repo,
         clock=clock,
         bcrypt_rounds=settings.bcrypt_rounds,
+        jwt_secret=settings.jwt_secret,
+        jwt_algorithm=settings.jwt_algorithm,
+        access_token_expire_minutes=settings.access_token_expire_minutes,
     )

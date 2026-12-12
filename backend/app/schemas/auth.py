@@ -38,3 +38,25 @@ class UserResponse(BaseModel):
     email: str
     role: UserRole
     created_at: datetime
+
+
+class LoginRequest(BaseModel):
+    """Request payload for user login."""
+
+    email: EmailStr
+    password: str
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def _normalize_email(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
+
+
+class LoginResponse(BaseModel):
+    """Response payload for user login."""
+
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
