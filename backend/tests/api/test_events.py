@@ -396,3 +396,15 @@ def test_non_admin_cannot_delete_event(
 
     assert response.status_code == 403
     assert response.json()["code"] == "FORBIDDEN"
+
+
+def test_delete_missing_event_returns_404(
+    client: TestClient, admin_token: str
+) -> None:
+    response = client.delete(
+        "/api/events/00000000-0000-0000-0000-000000000099",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["code"] == "NOT_FOUND"
