@@ -276,3 +276,15 @@ def test_owner_can_cancel_booking_and_restore_seats(
 
     db_session.refresh(event)
     assert event.seats_available == 10
+
+
+def test_cancel_missing_booking_returns_404(
+    client: TestClient, user_token: str
+) -> None:
+    response = client.post(
+        "/api/bookings/00000000-0000-0000-0000-000000000099/cancel",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["code"] == "NOT_FOUND"
