@@ -35,3 +35,24 @@ def test_user_can_book_tickets_and_decrement_seats(
 
     db_session.refresh(event)
     assert event.seats_available == 7
+
+
+def test_booking_stores_total_price(
+    client: TestClient,
+    user_token: str,
+    event_factory: Callable[..., Event],
+) -> None:
+    event = event_factory(
+        event_code="PRICE-1",
+        ticket_price=Decimal("39.99"),
+        seats_available=10,
+    )
+
+    response = client.post(
+        f"/api/events/{event.id}/book",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"tickets": 2},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["total_price"] == "79.98"
