@@ -84,3 +84,13 @@ def test_register_stores_bcrypt_hashed_password(
     ).scalar_one()
     assert user.password_hash != "mysecretpassword"
     assert user.password_hash.startswith("$2b$")
+
+
+def test_register_duplicate_email_returns_409(client: TestClient) -> None:
+    payload = {"name": "Alice", "email": "dup@example.com", "password": "password123"}
+    first = client.post("/api/auth/register", json=payload)
+    assert first.status_code == 201
+
+    second = client.post("/api/auth/register", json=payload)
+    assert second.status_code == 409
+    assert second.json()["code"] == "EMAIL_TAKEN"
