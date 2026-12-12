@@ -1,0 +1,33 @@
+from datetime import UTC, datetime, timedelta
+
+from fastapi.testclient import TestClient
+
+
+def _future_iso(days: int = 7) -> str:
+    return (datetime.now(UTC) + timedelta(days=days)).isoformat()
+
+
+def test_admin_can_create_event(client: TestClient, admin_token: str) -> None:
+    response = client.post(
+        "/api/events",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={
+            "event_code": "CONF-2026",
+            "name": "PyCon India",
+            "venue": "Bengaluru",
+            "category": "conference",
+            "starts_at": _future_iso(10),
+            "ticket_price": "99.99",
+            "seats_available": 200,
+        },
+    )
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["event_code"] == "CONF-2026"
+    assert body["name"] == "PyCon India"
+    assert body["venue"] == "Bengaluru"
+    assert body["category"] == "conference"
+    assert body["ticket_price"] == "99.99"
+    assert body["seats_available"] == 200
+    assert "id" in body
