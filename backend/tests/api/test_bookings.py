@@ -119,3 +119,16 @@ def test_reject_invalid_ticket_counts(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_booking_missing_event_returns_404(
+    client: TestClient, user_token: str
+) -> None:
+    response = client.post(
+        "/api/events/00000000-0000-0000-0000-000000000099/book",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"tickets": 1},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["code"] == "NOT_FOUND"
