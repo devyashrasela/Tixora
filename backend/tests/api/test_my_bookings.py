@@ -146,3 +146,24 @@ def test_get_my_bookings_includes_nested_event_summary(
     assert summary["venue"] == "Blue Note"
     assert summary["category"] == "concert"
     assert "starts_at" in summary
+
+
+def test_can_cancel_is_true_for_future_confirmed_booking(
+    client: TestClient,
+    user_token: str,
+    event_factory: Callable[..., Event],
+) -> None:
+    event = event_factory(event_code="CAN-1", seats_available=10)
+    client.post(
+        f"/api/events/{event.id}/book",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"tickets": 1},
+    )
+
+    response = client.get(
+        "/api/bookings/me",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()[0]["can_cancel"] is True
