@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 
 
@@ -71,3 +72,36 @@ def test_create_event_normalizes_event_code_uppercase(
 
     assert response.status_code == 201
     assert response.json()["event_code"] == "CONF-2026"
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"category": "festival"},
+        {"ticket_price": "-1.00"},
+        {"event_code": "bad code!"},
+        {"name": "   "},
+        {"venue": ""},
+    ],
+)
+def test_create_event_rejects_invalid_payloads(
+    client: TestClient, admin_token: str, overrides: dict[str, object]
+) -> None:
+    payload: dict[str, object] = {
+        "event_code": "CONF-2026",
+        "name": "PyCon India",
+        "venue": "Bengaluru",
+        "category": "conference",
+        "starts_at": _future_iso(10),
+        "ticket_price": "99.99",
+        "seats_available": 200,
+        **overrides,
+    }
+    response = client.post(
+        "/api/events",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json=payload,
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
