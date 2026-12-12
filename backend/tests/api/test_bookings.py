@@ -35,7 +35,7 @@ def test_user_can_book_tickets_and_decrement_seats(
     assert body["tickets"] == 3
     assert body["status"] == "confirmed"
     assert "can_cancel" not in body
-    assert "event" not in body
+    assert "event" in body
 
     db_session.refresh(event)
     assert event.seats_available == 7

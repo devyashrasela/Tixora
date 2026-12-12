@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from app.models.booking import BookingStatus
+from app.models.event import EventCategory
 
 
 class BookRequest(BaseModel):
@@ -13,8 +14,21 @@ class BookRequest(BaseModel):
     tickets: StrictInt = Field(ge=1)
 
 
+class EventSummary(BaseModel):
+    """Compact event summary nested inside BookingResponse."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    event_code: str
+    name: str
+    venue: str
+    category: EventCategory
+    starts_at: datetime
+
+
 class BookingResponse(BaseModel):
-    """Booking response without derived/nested fields yet (added in Phase 6)."""
+    """Booking response with nested event summary."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -26,3 +40,4 @@ class BookingResponse(BaseModel):
     booked_at: datetime
     status: BookingStatus
     cancelled_at: datetime | None
+    event: EventSummary

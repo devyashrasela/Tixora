@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from sqlalchemy import exists, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.models.booking import Booking
 
@@ -25,6 +25,7 @@ class BookingRepository:
     def list_by_user(self, user_id: UUID) -> list[Booking]:
         stmt = (
             select(Booking)
+            .options(joinedload(Booking.event))
             .where(Booking.user_id == user_id)
             .order_by(Booking.booked_at.desc())
         )
