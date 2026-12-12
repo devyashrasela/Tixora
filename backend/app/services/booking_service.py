@@ -59,7 +59,8 @@ class BookingService:
         """Cancel a booking using plain read-check-update (upgraded in Cycle 6.13)."""
         now = self._clock.now()
         booking = self._booking_repo.get_by_id(booking_id)
-        assert booking is not None
+        if booking is None:
+            raise NotFoundError("Booking not found", code="NOT_FOUND")
         booking.status = BookingStatus.CANCELLED
         booking.cancelled_at = now
         booking.event.seats_available += booking.tickets
