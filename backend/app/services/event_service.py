@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
-from app.exceptions import ConflictError, DomainValidationError
+from app.exceptions import ConflictError, DomainValidationError, NotFoundError
 from app.models.event import Event
 from app.repositories.event_repo import EventRepository
 from app.schemas.event import EventCreate, EventUpdate
@@ -52,7 +52,8 @@ class EventService:
     def update_event(self, event_id: UUID, data: EventUpdate) -> Event:
         """Replace all editable fields of an event without altering seats_available."""
         event = self._event_repo.get_by_id(event_id)
-        assert event is not None
+        if event is None:
+            raise NotFoundError("Event not found", code="NOT_FOUND")
         event.event_code = data.event_code
         event.name = data.name
         event.venue = data.venue
