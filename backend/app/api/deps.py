@@ -11,8 +11,10 @@ from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.exceptions import ForbiddenError, UnauthorizedError
 from app.models.user import User, UserRole
+from app.repositories.event_repo import EventRepository
 from app.repositories.user_repo import UserRepository
 from app.services.auth_service import AuthService
+from app.services.event_service import EventService
 
 _bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -77,3 +79,17 @@ def require_admin(user: User = Depends(get_current_user)) -> User:
     if user.role != UserRole.ADMIN:
         raise ForbiddenError("Admin access required", code="FORBIDDEN")
     return user
+
+
+def get_event_repo(db: Session = Depends(get_db)) -> EventRepository:
+    """Provide an EventRepository bound to the request session."""
+    return EventRepository(db)
+
+
+def get_event_service(
+    db: Session = Depends(get_db),
+    event_repo: EventRepository = Depends(get_event_repo),
+    clock: Clock = Depends(get_clock),
+) -> EventService:
+    """Provide an EventService instance."""
+    return EventService(db=db, event_repo=event_repo, clock=clock)
