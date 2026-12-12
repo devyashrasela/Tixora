@@ -28,3 +28,19 @@ def test_search_excludes_past_events(
 
     assert response.status_code == 200
     assert [item["event_code"] for item in response.json()] == [future.event_code]
+
+
+def test_search_by_name_q(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    match = event_factory(event_code="Q-1", name="PyCon India 2026")
+    event_factory(event_code="Q-2", name="Jazz Night")
+
+    response = client.get(
+        "/api/events/search",
+        params={"q": "pycon"},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    assert [item["event_code"] for item in response.json()] == [match.event_code]
