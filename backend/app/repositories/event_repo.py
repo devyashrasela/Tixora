@@ -25,6 +25,10 @@ class EventRepository:
         stmt = select(Event).where(Event.starts_at > now).order_by(Event.starts_at.asc())
         return list(self._db.execute(stmt).scalars().all())
 
+    def search(self, *, now: datetime) -> list[Event]:
+        stmt = select(Event).where(Event.starts_at > now).order_by(Event.starts_at.asc())
+        return list(self._db.execute(stmt).scalars().all())
+
     def create(self, event: Event) -> Event:
         self._db.add(event)
         self._db.flush()

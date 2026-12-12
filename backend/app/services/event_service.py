@@ -49,6 +49,10 @@ class EventService:
         """Return all upcoming events."""
         return self._event_repo.list_upcoming(self._clock.now())
 
+    def search_events(self) -> list[Event]:
+        """Search upcoming events."""
+        return self._event_repo.search(now=self._clock.now())
+
     def update_event(self, event_id: UUID, data: EventUpdate) -> Event:
         """Replace all editable fields of an event without altering seats_available."""
         now = self._clock.now()
