@@ -205,3 +205,44 @@ def test_can_cancel_is_false_for_cancelled_booking(
 
     assert response.status_code == 200
     assert response.json()[0]["can_cancel"] is False
+
+
+def test_can_cancel_is_false_when_event_has_started(
+    client: TestClient,
+    db_session: Session,
+    user_factory: Callable[..., User],
+    event_factory: Callable[..., Event],
+) -> None:
+    settings = get_settings()
+    user = user_factory(email="can-started@example.com")
+    token = create_access_token(
+        subject=str(user.id),
+        now=datetime.now(UTC),
+        expires_minutes=settings.access_token_expire_minutes,
+        secret=settings.jwt_secret,
+        algorithm=settings.jwt_algorithm,
+    )
+    now = datetime.now(UTC)
+    started = event_factory(
+        event_code="CAN-3",
+        starts_at=now - timedelta(minutes=5),
+        seats_available=10,
+    )
+    booking = Booking(
+        user_id=user.id,
+        event_id=started.id,
+        tickets=1,
+        total_price=Decimal("50.00"),
+        booked_at=now - timedelta(hours=2),
+        status=BookingStatus.CONFIRMED,
+    )
+    db_session.add(booking)
+    db_session.commit()
+
+    response = client.get(
+        "/api/bookings/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()[0]["can_cancel"] is False
