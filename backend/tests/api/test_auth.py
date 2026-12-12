@@ -1,5 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.user import User
 
 
 def test_user_can_register_with_valid_payload(client: TestClient) -> None:
@@ -60,3 +64,23 @@ def test_register_rejects_invalid_email_and_short_password(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_register_stores_bcrypt_hashed_password(
+    client: TestClient, db_session: Session
+) -> None:
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Alice",
+            "email": "hashed@example.com",
+            "password": "mysecretpassword",
+        },
+    )
+    assert response.status_code == 201
+
+    user = db_session.execute(
+        select(User).where(User.email == "hashed@example.com")
+    ).scalar_one()
+    assert user.password_hash != "mysecretpassword"
+    assert user.password_hash.startswith("$2b$")
