@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, status
 
 from app.api.deps import get_clock, get_current_user, get_event_service, require_admin
 from app.core.clock import Clock
+from app.models.event import EventCategory
 from app.models.user import User
 from app.schemas.event import EventCreate, EventResponse, EventUpdate
 from app.services.event_service import EventService
@@ -27,13 +28,14 @@ def list_events(
 def search_events(
     q: str | None = None,
     venue: str | None = None,
+    category: EventCategory | None = None,
     _user: User = Depends(get_current_user),
     event_service: EventService = Depends(get_event_service),
     clock: Clock = Depends(get_clock),
 ) -> list[EventResponse]:
     """Search upcoming events."""
     now = clock.now()
-    events = event_service.search_events(q=q, venue=venue)
+    events = event_service.search_events(q=q, venue=venue, category=category)
     return [EventResponse.from_event(event, now) for event in events]
 
 

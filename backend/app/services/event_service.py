@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
 from app.exceptions import ConflictError, DomainValidationError, NotFoundError
-from app.models.event import Event
+from app.models.event import Event, EventCategory
 from app.repositories.event_repo import EventRepository
 from app.schemas.event import EventCreate, EventUpdate
 
@@ -50,10 +50,19 @@ class EventService:
         return self._event_repo.list_upcoming(self._clock.now())
 
     def search_events(
-        self, *, q: str | None = None, venue: str | None = None
+        self,
+        *,
+        q: str | None = None,
+        venue: str | None = None,
+        category: EventCategory | None = None,
     ) -> list[Event]:
         """Search upcoming events."""
-        return self._event_repo.search(now=self._clock.now(), q=q, venue=venue)
+        return self._event_repo.search(
+            now=self._clock.now(),
+            q=q,
+            venue=venue,
+            category=category,
+        )
 
     def update_event(self, event_id: UUID, data: EventUpdate) -> Event:
         """Replace all editable fields of an event without altering seats_available."""
