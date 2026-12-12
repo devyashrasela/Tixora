@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 
@@ -43,3 +44,19 @@ def test_register_normalizes_email(client: TestClient) -> None:
 
     assert response.status_code == 201
     assert response.json()["email"] == "alice.smith@example.com"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"name": "Alice", "email": "not-an-email", "password": "password123"},
+        {"name": "Alice", "email": "alice@example.com", "password": "short"},
+    ],
+)
+def test_register_rejects_invalid_email_and_short_password(
+    client: TestClient, payload: dict[str, str]
+) -> None:
+    response = client.post("/api/auth/register", json=payload)
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
