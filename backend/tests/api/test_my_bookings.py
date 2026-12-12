@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 from app.core.security import create_access_token
 from app.core.config import get_settings
@@ -61,3 +62,54 @@ def test_get_my_bookings_returns_only_caller_bookings(
     assert response.status_code == 200
     ids = [item["id"] for item in response.json()]
     assert ids == [b_a["id"]]
+
+
+def test_get_my_bookings_orders_by_booked_at_desc_and_includes_cancelled(
+    client: TestClient,
+    db_session: Session,
+    user_factory: Callable[..., User],
+    event_factory: Callable[..., Event],
+) -> None:
+    settings = get_settings()
+    user = user_factory(email="order@example.com")
+    token = create_access_token(
+        subject=str(user.id),
+        now=datetime.now(UTC),
+        expires_minutes=settings.access_token_expire_minutes,
+        secret=settings.jwt_secret,
+        algorithm=settings.jwt_algorithm,
+    )
+    event = event_factory(event_code="ORD-1", seats_available=10)
+    now = datetime.now(UTC)
+
+    older = Booking(
+        user_id=user.id,
+        event_id=event.id,
+        tickets=1,
+        total_price=Decimal("50.00"),
+        booked_at=now - timedelta(hours=2),
+        status=BookingStatus.CONFIRMED,
+    )
+    newer_cancelled = Booking(
+        user_id=user.id,
+        event_id=event.id,
+        tickets=1,
+        total_price=Decimal("50.00"),
+        booked_at=now - timedelta(hours=1),
+        status=BookingStatus.CANCELLED,
+        cancelled_at=now - timedelta(minutes=30),
+    )
+    db_session.add(older)
+    db_session.commit()
+    db_session.add(newer_cancelled)
+    db_session.commit()
+
+    response = client.get(
+        "/api/bookings/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    items = response.json()
+    assert [item["id"] for item in items] == [str(newer_cancelled.id), str(older.id)]
+    assert items[0]["status"] == "cancelled"
