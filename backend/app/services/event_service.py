@@ -79,6 +79,7 @@ class EventService:
     def delete_event(self, event_id: UUID) -> None:
         """Delete an event."""
         event = self._event_repo.get_by_id(event_id)
-        assert event is not None
+        if event is None:
+            raise NotFoundError("Event not found", code="NOT_FOUND")
         self._event_repo.delete(event)
         self._db.commit()
