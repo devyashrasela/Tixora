@@ -1,3 +1,6 @@
+import os
+
+import jwt
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -122,3 +125,35 @@ def test_register_rejects_password_over_72_bytes(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_login_returns_jwt_with_only_sub_and_exp(client: TestClient) -> None:
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Bob",
+            "email": "bob@example.com",
+            "password": "password123",
+        },
+    )
+    assert reg.status_code == 201
+    user_id = reg.json()["id"]
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "  BOB@Example.com ", "password": "password123"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["token_type"] == "bearer"
+    assert body["user"]["id"] == user_id
+    assert body["user"]["email"] == "bob@example.com"
+
+    claims = jwt.decode(
+        body["access_token"],
+        os.environ["JWT_SECRET"],
+        algorithms=["HS256"],
+    )
+    assert set(claims.keys()) == {"sub", "exp"}
+    assert claims["sub"] == user_id
