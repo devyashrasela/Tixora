@@ -51,6 +51,9 @@ class EventService:
 
     def update_event(self, event_id: UUID, data: EventUpdate) -> Event:
         """Replace all editable fields of an event without altering seats_available."""
+        now = self._clock.now()
+        if data.starts_at <= now:
+            raise DomainValidationError("Event start time must be in the future")
         event = self._event_repo.get_by_id(event_id)
         if event is None:
             raise NotFoundError("Event not found", code="NOT_FOUND")
@@ -60,7 +63,7 @@ class EventService:
         event.category = data.category
         event.starts_at = data.starts_at
         event.ticket_price = data.ticket_price
-        event.updated_at = self._clock.now()
+        event.updated_at = now
         self._db.commit()
         self._db.refresh(event)
         return event
