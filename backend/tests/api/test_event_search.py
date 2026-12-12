@@ -12,3 +12,19 @@ def test_search_events_requires_auth(client: TestClient) -> None:
 
     assert response.status_code == 401
     assert response.json()["code"] == "NOT_AUTHENTICATED"
+
+
+def test_search_excludes_past_events(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    now = datetime.now(UTC)
+    event_factory(event_code="SRCH-PAST", starts_at=now - timedelta(hours=2))
+    future = event_factory(event_code="SRCH-FUT", starts_at=now + timedelta(hours=2))
+
+    response = client.get(
+        "/api/events/search",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    assert [item["event_code"] for item in response.json()] == [future.event_code]
