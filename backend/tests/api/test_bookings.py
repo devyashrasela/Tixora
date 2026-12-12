@@ -132,3 +132,23 @@ def test_booking_missing_event_returns_404(
 
     assert response.status_code == 404
     assert response.json()["code"] == "NOT_FOUND"
+
+
+def test_booking_insufficient_seats_returns_409_and_leaves_seats_unchanged(
+    client: TestClient,
+    db_session: Session,
+    user_token: str,
+    event_factory: Callable[..., Event],
+) -> None:
+    event = event_factory(event_code="SEATS-LOW", seats_available=2)
+
+    response = client.post(
+        f"/api/events/{event.id}/book",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={"tickets": 3},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "INSUFFICIENT_SEATS"
+    db_session.refresh(event)
+    assert event.seats_available == 2
