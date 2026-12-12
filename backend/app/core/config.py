@@ -1,4 +1,8 @@
+from functools import lru_cache
 from urllib.parse import urlparse
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 def normalize_database_url(url: str) -> str:
@@ -17,3 +21,24 @@ def assert_test_database_url(url: str) -> None:
         raise ValueError(
             f"Refusing to run tests against database {db_name!r}; name must end with '_test'."
         )
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from environment variables."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str = ""
+    test_database_url: str = ""
+    allowed_origins: str = "http://localhost:5173"
+
+    @field_validator("database_url", "test_database_url", mode="before")
+    @classmethod
+    def _normalize_urls(cls, value: str) -> str:
+        return normalize_database_url(value) if value else value
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return cached application settings."""
+    return Settings()
