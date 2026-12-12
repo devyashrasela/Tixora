@@ -20,6 +20,13 @@ class RegisterRequest(BaseModel):
             return value.strip().lower()
         return value
 
+    @field_validator("password")
+    @classmethod
+    def _validate_password_bytes(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must not exceed 72 UTF-8 bytes")
+        return value
+
 
 class UserResponse(BaseModel):
     """Public user representation."""
