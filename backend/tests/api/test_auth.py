@@ -109,3 +109,16 @@ def test_register_always_assigns_user_role(client: TestClient) -> None:
 
     assert response.status_code == 201
     assert response.json()["role"] == "user"
+
+
+@pytest.mark.parametrize("password", ["a" * 73, "é" * 37])
+def test_register_rejects_password_over_72_bytes(
+    client: TestClient, password: str
+) -> None:
+    response = client.post(
+        "/api/auth/register",
+        json={"name": "Alice", "email": "longpw@example.com", "password": password},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
