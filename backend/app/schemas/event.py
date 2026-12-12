@@ -42,6 +42,12 @@ class EventUpdate(EventEditableFields):
     """Request payload for updating editable event fields (never alters seats)."""
 
 
+class AddSeatsRequest(BaseModel):
+    """Request payload for adding seats to an event."""
+
+    seats: int
+
+
 class EventResponse(BaseModel):
     """Public event representation."""
 

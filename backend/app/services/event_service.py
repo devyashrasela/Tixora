@@ -128,3 +128,10 @@ class EventService:
             raise ConflictError(
                 "Cannot delete event with existing bookings", code="EVENT_HAS_BOOKINGS"
             ) from exc
+
+    def add_seats(self, event_id: UUID, seats: int) -> Event:
+        """Atomically add seats to an event."""
+        event = self._event_repo.add_seats(event_id, seats, self._clock.now())
+        assert event is not None
+        self._db.commit()
+        return event

@@ -16,7 +16,7 @@ from app.core.clock import Clock
 from app.models.event import EventCategory
 from app.models.user import User
 from app.schemas.booking import BookRequest, BookingResponse
-from app.schemas.event import EventCreate, EventResponse, EventUpdate
+from app.schemas.event import AddSeatsRequest, EventCreate, EventResponse, EventUpdate
 from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
@@ -111,3 +111,16 @@ def book_event(
     """Book tickets for an upcoming event."""
     booking = booking_service.book_tickets(current_user, event_id, data.tickets)
     return BookingResponse.model_validate(booking)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_seats(
+    event_id: UUID,
+    data: AddSeatsRequest,
+    _user: User = Depends(get_current_user),
+    event_service: EventService = Depends(get_event_service),
+    clock: Clock = Depends(get_clock),
+) -> EventResponse:
+    """Add seats to an event."""
+    event = event_service.add_seats(event_id, data.seats)
+    return EventResponse.from_event(event, clock.now())

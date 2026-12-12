@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models.event import Event, EventCategory
@@ -65,3 +65,15 @@ class EventRepository:
     def delete(self, event: Event) -> None:
         self._db.delete(event)
         self._db.flush()
+
+    def add_seats(self, event_id: UUID, seats: int, now: datetime) -> Event | None:
+        stmt = (
+            update(Event)
+            .where(Event.id == event_id)
+            .values(seats_available=Event.seats_available + seats, updated_at=now)
+            .returning(Event)
+        )
+        event = self._db.execute(stmt).scalar_one_or_none()
+        if event is not None:
+            self._db.refresh(event)
+        return event
