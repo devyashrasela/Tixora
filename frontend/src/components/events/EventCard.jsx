@@ -2,55 +2,49 @@ import { MapPin, Ticket } from "lucide-react";
 import Card from "../ui/Card.jsx";
 import Button from "../ui/Button.jsx";
 import CategoryCover from "./CategoryCover.jsx";
-import { formatCurrency, formatDateBadge, formatEventDate } from "../../utils/format.js";
-import { getBookButtonState } from "../../utils/eventStatus.js";
+import { formatCurrency, formatWeekdayTime } from "../../utils/format.js";
+import { getBookButtonState, getSeatBadge } from "../../utils/eventStatus.js";
 
 export default function EventCard({ event, onBook }) {
-  const { month, day } = formatDateBadge(event.starts_at);
   const bookState = getBookButtonState(event);
+  const badge = getSeatBadge(event);
 
   return (
     <Card
       as="article"
-      className="flex w-72 shrink-0 snap-start flex-col overflow-hidden transition sm:w-auto"
+      className="flex w-72 shrink-0 snap-start flex-col overflow-hidden"
     >
-      <div className="relative">
-        <CategoryCover category={event.category} className="h-36 w-full" />
-        <div className="absolute right-3 top-3 rounded-xl bg-black/55 px-2.5 py-1 text-center leading-tight">
-          <div className="text-[10px] font-bold tracking-wider text-white/80">
-            {month}
-          </div>
-          <div className="text-base font-extrabold text-white">{day}</div>
-        </div>
-      </div>
+      <CategoryCover category={event.category} startsAt={event.starts_at} />
 
-      <div className="flex flex-1 flex-col justify-between p-4">
-        <div>
-          <h3 className="line-clamp-1 text-base font-bold text-white">
-            {event.name}
-          </h3>
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-white/75">
-            <MapPin className="h-3.5 w-3.5 shrink-0" />
+      <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
+        <div className="space-y-2.5">
+          <h3 className="truncate text-lg font-bold text-ink">{event.name}</h3>
+
+          <div className="flex items-center gap-2">
+            <span
+              className={`rounded-md px-2 py-0.5 text-sm font-bold ${badge.className}`}
+            >
+              {badge.text}
+            </span>
+            <span className="text-sm text-mute">
+              {formatWeekdayTime(event.starts_at)}
+            </span>
+          </div>
+
+          <p className="flex items-center gap-1.5 truncate text-sm text-mute">
+            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{event.venue}</span>
           </p>
-          <p className="mt-1 text-xs text-white/65">
-            {formatEventDate(event.starts_at)}
-          </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/15 pt-3">
-          <div>
-            <span className="inline-block rounded-pill bg-white/15 px-2.5 py-0.5 text-xs font-bold text-white">
-              {formatCurrency(event.ticket_price)}
-            </span>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-white/70">
-              <Ticket className="h-3 w-3" />
-              {event.seats_available} left
-            </p>
-          </div>
+        <div className="space-y-3 pt-1">
+          <p className="inline-flex items-center gap-2 rounded-full bg-brand-tint px-3 py-1.5 text-sm font-bold text-brand">
+            <Ticket className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{formatCurrency(event.ticket_price)} per ticket</span>
+          </p>
 
           <Button
-            size="sm"
+            className="w-full py-2.5 text-sm"
             disabled={bookState.disabled}
             onClick={() => onBook(event)}
           >

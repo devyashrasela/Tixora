@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import { getInitial } from "../../utils/format.js";
@@ -6,7 +6,26 @@ import { getInitial } from "../../utils/format.js";
 export default function UserMenu() {
   const { user, isAdmin, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!open) return;
+    function handleOutsideClick(e) {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    }
+    function handleKeyDown(e) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
 
   function handleLogout() {
     setOpen(false);
@@ -15,47 +34,50 @@ export default function UserMenu() {
   }
 
   return (
-    <div
-      className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
+    <div ref={menuRef} className="relative">
       <button
         type="button"
-        onClick={() => navigate("/account/bookings")}
-        aria-label="Account menu"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/20 text-sm font-bold text-white transition hover:bg-white/30"
+        aria-label="Account menu"
+        className="grid h-11 w-11 place-items-center rounded-full bg-ink font-bold text-white transition hover:opacity-90"
       >
         {getInitial(user?.name, user?.email)}
       </button>
 
       {open && (
-        <div className="tixora-glass absolute right-0 top-full z-40 mt-2 w-48 rounded-2xl p-2 shadow-2xl">
-          <div className="border-b border-white/15 px-3 py-2">
-            <p className="truncate text-xs font-bold text-white">{user?.name}</p>
-            <p className="truncate text-[11px] text-white/70">{user?.email}</p>
+        <div
+          role="menu"
+          className="absolute right-0 top-14 z-40 w-52 rounded-2xl border border-line bg-white p-2 text-sm text-ink shadow-xl"
+        >
+          <div className="border-b border-line px-3 py-2">
+            <p className="truncate font-bold text-ink">{user?.name}</p>
+            <p className="truncate text-xs text-mute">{user?.email}</p>
           </div>
           <Link
+            role="menuitem"
             to="/account/bookings"
             onClick={() => setOpen(false)}
-            className="mt-1 block rounded-xl px-3 py-2 text-xs font-semibold text-white/90 hover:bg-white/10"
+            className="mt-1 block rounded-xl px-3 py-2 font-medium hover:bg-brand-tint"
           >
             My bookings
           </Link>
           {isAdmin && (
             <Link
+              role="menuitem"
               to="/account/admin"
               onClick={() => setOpen(false)}
-              className="block rounded-xl px-3 py-2 text-xs font-semibold text-white/90 hover:bg-white/10"
+              className="block rounded-xl px-3 py-2 font-medium hover:bg-brand-tint"
             >
               Manage events
             </Link>
           )}
           <button
             type="button"
+            role="menuitem"
             onClick={handleLogout}
-            className="block w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-300 hover:bg-white/10"
+            className="block w-full rounded-xl px-3 py-2 text-left font-medium text-rose-700 hover:bg-brand-tint"
           >
             Log out
           </button>

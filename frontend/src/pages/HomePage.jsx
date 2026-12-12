@@ -4,7 +4,6 @@ import Footer from "../components/layout/Footer.jsx";
 import HeroSection from "../components/home/HeroSection.jsx";
 import FaqAccordion from "../components/home/FaqAccordion.jsx";
 import EventCarousel from "../components/events/EventCarousel.jsx";
-import EventGrid from "../components/events/EventGrid.jsx";
 import BookTicketsModal from "../components/events/BookTicketsModal.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import Card from "../components/ui/Card.jsx";
@@ -13,7 +12,7 @@ import Toast from "../components/ui/Toast.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 import { useDebounce } from "../hooks/useDebounce.js";
 import { EMPTY_FILTERS, hasActiveFilters, useEvents } from "../hooks/useEvents.js";
-import { EVENT_CATEGORIES } from "../utils/eventStatus.js";
+import { getSellingFastEvents } from "../utils/eventStatus.js";
 
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
@@ -34,19 +33,7 @@ export default function HomePage() {
   const [toast, setToast] = useState(null);
 
   const filtering = hasActiveFilters(effectiveFilters);
-
-  const groupedByCategory = useMemo(() => {
-    const groups = {};
-    EVENT_CATEGORIES.forEach((c) => {
-      groups[c.value] = [];
-    });
-    events.forEach((ev) => {
-      if (groups[ev.category]) {
-        groups[ev.category].push(ev);
-      }
-    });
-    return groups;
-  }, [events]);
+  const sellingFast = useMemo(() => getSellingFastEvents(events), [events]);
 
   function handleClearFilters() {
     setFilters(EMPTY_FILTERS);
@@ -69,7 +56,7 @@ export default function HomePage() {
         onClearFilters={handleClearFilters}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-12 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-14 px-4 py-10 sm:px-6">
         {!isAuthenticated ? (
           <HeroSection />
         ) : loading ? (
@@ -81,7 +68,7 @@ export default function HomePage() {
             )}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {[1, 2, 3, 4].map((n) => (
-                <Skeleton key={n} className="h-64" />
+                <Skeleton key={n} className="h-72" />
               ))}
             </div>
           </div>
@@ -92,37 +79,20 @@ export default function HomePage() {
               Retry
             </Button>
           </Card>
-        ) : filtering ? (
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h1 className="text-2xl font-bold text-white">
-                Search results ({events.length})
-              </h1>
-              <Button size="sm" variant="secondary" onClick={handleClearFilters}>
-                Clear filters
-              </Button>
-            </div>
-            <EventGrid
-              events={events}
-              onBook={setSelectedEvent}
-              onClearFilters={handleClearFilters}
-            />
-          </section>
         ) : (
-          <div className="space-y-10">
+          <div className="space-y-14">
             <EventCarousel
-              title="Upcoming events"
+              title={filtering ? `Results (${events.length})` : "Upcoming events"}
               events={events}
               onBook={setSelectedEvent}
             />
-            {EVENT_CATEGORIES.map((cat) => (
+            {sellingFast.length > 0 && (
               <EventCarousel
-                key={cat.value}
-                title={cat.label}
-                events={groupedByCategory[cat.value]}
+                title="Selling fast"
+                events={sellingFast}
                 onBook={setSelectedEvent}
               />
-            ))}
+            )}
           </div>
         )}
 

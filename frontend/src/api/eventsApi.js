@@ -9,7 +9,13 @@ export async function searchEvents(params) {
   const clean = {};
   Object.entries(params || {}).forEach(([key, value]) => {
     if (value !== "" && value !== null && value !== undefined) {
-      clean[key] = value;
+      if (key === "date_from" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        clean[key] = `${value}T00:00:00Z`;
+      } else if (key === "date_to" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        clean[key] = `${value}T23:59:59Z`;
+      } else {
+        clean[key] = value;
+      }
     }
   });
   const { data } = await apiClient.get("/api/events/search", { params: clean });

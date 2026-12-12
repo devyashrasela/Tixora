@@ -6,10 +6,17 @@ export const EVENT_CATEGORIES = [
 ];
 
 export const CATEGORY_GRADIENTS = {
-  concert: "from-fuchsia-600/80 via-purple-600/80 to-indigo-700/85",
-  conference: "from-cyan-600/80 via-teal-600/80 to-emerald-700/85",
-  sports: "from-amber-500/80 via-orange-600/80 to-rose-600/85",
-  theatre: "from-rose-600/80 via-pink-600/80 to-purple-800/85",
+  concert: "from-fuchsia-500 via-purple-600 to-indigo-800",
+  conference: "from-cyan-400 via-teal-600 to-slate-800",
+  sports: "from-lime-400 via-emerald-600 to-teal-800",
+  theatre: "from-rose-400 via-red-600 to-amber-800",
+};
+
+export const CATEGORY_EMOJIS = {
+  concert: "🎵",
+  conference: "🎤",
+  sports: "🏏",
+  theatre: "🎭",
 };
 
 export function getCategoryLabel(category) {
@@ -25,4 +32,28 @@ export function getBookButtonState(event) {
     return { disabled: true, label: "Sold out" };
   }
   return { disabled: false, label: "Book" };
+}
+
+export function getSeatBadge(event) {
+  if (event?.has_started) {
+    return { className: "bg-slate-600 text-white", text: "Started" };
+  }
+  const seats = event?.seats_available ?? 0;
+  if (event?.is_sold_out || seats <= 0) {
+    return { className: "bg-rose-700 text-white", text: "Sold out" };
+  }
+  if (seats <= 20) {
+    return { className: "bg-amber-400 text-ink", text: `Only ${seats} left` };
+  }
+  return { className: "bg-emerald-700 text-white", text: `${seats} seats left` };
+}
+
+export function getSellingFastEvents(events) {
+  return (events || []).filter(
+    (e) =>
+      !e.has_started &&
+      !e.is_sold_out &&
+      (e.seats_available ?? 0) > 0 &&
+      e.seats_available <= 20
+  );
 }

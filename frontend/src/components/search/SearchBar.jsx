@@ -1,40 +1,73 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import CategorySelect from "./CategorySelect.jsx";
 import FilterPopover from "./FilterPopover.jsx";
 
 export default function SearchBar({ filters, onChange, onClear }) {
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!popoverOpen) return;
+    function handleOutsideClick(e) {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setPopoverOpen(false);
+      }
+    }
+    function handleKeyDown(e) {
+      if (e.key === "Escape") setPopoverOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [popoverOpen]);
 
   return (
-    <div className="relative flex items-center rounded-pill border border-white/25 bg-black/30 px-2 py-1">
-      <CategorySelect
-        value={filters.category}
-        onChange={(category) => onChange({ ...filters, category })}
-      />
-      <span className="mx-1 h-4 w-px bg-white/20" aria-hidden="true" />
-      <div className="flex items-center gap-1.5 px-2">
-        <Search className="h-4 w-4 text-white/65" aria-hidden="true" />
+    <div
+      ref={containerRef}
+      className="relative order-last w-full md:order-none md:w-[34rem]"
+    >
+      <form
+        role="search"
+        onSubmit={(e) => e.preventDefault()}
+        className="flex h-11 items-center overflow-hidden rounded-full border border-line bg-white"
+      >
+        <CategorySelect
+          value={filters.category}
+          onChange={(category) => onChange({ ...filters, category })}
+        />
+        <Search
+          className="ml-3 h-5 w-5 shrink-0 text-brand"
+          aria-hidden="true"
+        />
+        <label className="sr-only" htmlFor="search-events-input">
+          Search events
+        </label>
         <input
+          id="search-events-input"
           type="search"
-          aria-label="Search events"
-          placeholder="Search events..."
+          placeholder="Search events by name"
           value={filters.q}
           onChange={(e) => onChange({ ...filters, q: e.target.value })}
-          className="w-32 bg-transparent text-xs text-white placeholder-white/55 focus:outline-none sm:w-44"
+          className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-ink placeholder-mute focus:outline-none"
         />
-      </div>
-      <button
-        type="button"
-        aria-label="Toggle filters"
-        aria-expanded={popoverOpen}
-        onClick={() => setPopoverOpen((prev) => !prev)}
-        className="rounded-pill p-1.5 text-white/80 transition hover:bg-white/15 hover:text-white"
-      >
-        <SlidersHorizontal className="h-4 w-4" />
-      </button>
+        <button
+          type="button"
+          aria-expanded={popoverOpen}
+          aria-controls="search-filters-popover"
+          aria-label="More filters"
+          onClick={() => setPopoverOpen((prev) => !prev)}
+          className="mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-brand transition hover:bg-brand-tint"
+        >
+          <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </form>
 
       <FilterPopover
+        id="search-filters-popover"
         isOpen={popoverOpen}
         filters={filters}
         onChange={onChange}
@@ -42,7 +75,6 @@ export default function SearchBar({ filters, onChange, onClear }) {
           onClear();
           setPopoverOpen(false);
         }}
-        onClose={() => setPopoverOpen(false)}
       />
     </div>
   );
