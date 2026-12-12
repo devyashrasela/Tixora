@@ -65,6 +65,8 @@ class EventService:
         """Search upcoming events."""
         if date_from is not None and date_to is not None and date_from > date_to:
             raise DomainValidationError("date_from must not be after date_to")
+        if min_price is not None and max_price is not None and min_price > max_price:
+            raise DomainValidationError("min_price must not exceed max_price")
         return self._event_repo.search(
             now=self._clock.now(),
             q=q,
