@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
-from app.exceptions import NotFoundError
+from app.exceptions import ConflictError, NotFoundError
 from app.models.booking import Booking, BookingStatus
 from app.models.user import User
 from app.repositories.booking_repo import BookingRepository
@@ -30,6 +30,8 @@ class BookingService:
         event = self._event_repo.get_by_id(event_id)
         if event is None:
             raise NotFoundError("Event not found", code="NOT_FOUND")
+        if event.seats_available < tickets:
+            raise ConflictError("Insufficient seats available", code="INSUFFICIENT_SEATS")
         event.seats_available -= tickets
         booking = Booking(
             user_id=user.id,
