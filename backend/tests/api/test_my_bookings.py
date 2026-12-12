@@ -288,3 +288,44 @@ def test_cancel_missing_booking_returns_404(
 
     assert response.status_code == 404
     assert response.json()["code"] == "NOT_FOUND"
+
+
+def test_non_owner_cannot_cancel_booking(
+    client: TestClient,
+    user_factory: Callable[..., User],
+    event_factory: Callable[..., Event],
+    db_session: Session,
+) -> None:
+    settings = get_settings()
+    owner = user_factory(email="owner@example.com")
+    other = user_factory(email="other@example.com")
+    owner_token = create_access_token(
+        subject=str(owner.id),
+        secret=settings.jwt_secret,
+        expires_minutes=settings.access_token_expire_minutes,
+        now=datetime.now(UTC),
+    )
+    other_token = create_access_token(
+        subject=str(other.id),
+        secret=settings.jwt_secret,
+        expires_minutes=settings.access_token_expire_minutes,
+        now=datetime.now(UTC),
+    )
+    event = event_factory(seats_available=10)
+    book_resp = client.post(
+        f"/api/events/{event.id}/book",
+        json={"tickets": 2},
+        headers={"Authorization": f"Bearer {owner_token}"},
+    )
+    assert book_resp.status_code == 201
+    booking_id = book_resp.json()["id"]
+
+    cancel_resp = client.post(
+        f"/api/bookings/{booking_id}/cancel",
+        headers={"Authorization": f"Bearer {other_token}"},
+    )
+
+    assert cancel_resp.status_code == 403
+    assert cancel_resp.json()["code"] == "FORBIDDEN"
+    db_session.refresh(event)
+    assert event.seats_available == 8
