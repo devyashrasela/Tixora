@@ -54,3 +54,15 @@ class BookingService:
     def list_user_bookings(self, user: User) -> list[Booking]:
         """Return bookings belonging to the given user."""
         return self._booking_repo.list_by_user(user.id)
+
+    def cancel_booking(self, user: User, booking_id: UUID) -> Booking:
+        """Cancel a booking using plain read-check-update (upgraded in Cycle 6.13)."""
+        now = self._clock.now()
+        booking = self._booking_repo.get_by_id(booking_id)
+        assert booking is not None
+        booking.status = BookingStatus.CANCELLED
+        booking.cancelled_at = now
+        booking.event.seats_available += booking.tickets
+        self._db.commit()
+        self._db.refresh(booking)
+        return booking

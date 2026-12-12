@@ -12,6 +12,14 @@ class BookingRepository:
     def __init__(self, db: Session) -> None:
         self._db = db
 
+    def get_by_id(self, booking_id: UUID) -> Booking | None:
+        stmt = (
+            select(Booking)
+            .options(joinedload(Booking.event))
+            .where(Booking.id == booking_id)
+        )
+        return self._db.execute(stmt).scalar_one_or_none()
+
     def exists_for_event(self, event_id: UUID) -> bool:
         stmt = select(exists().where(Booking.event_id == event_id))
         return bool(self._db.execute(stmt).scalar())

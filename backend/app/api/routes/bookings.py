@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends
 
 from app.api.deps import get_booking_service, get_clock, get_current_user
@@ -19,3 +21,15 @@ def get_my_bookings(
     now = clock.now()
     bookings = booking_service.list_user_bookings(current_user)
     return [BookingResponse.from_booking(b, now) for b in bookings]
+
+
+@router.post("/{booking_id}/cancel", response_model=BookingResponse)
+def cancel_booking(
+    booking_id: UUID,
+    current_user: User = Depends(get_current_user),
+    booking_service: BookingService = Depends(get_booking_service),
+    clock: Clock = Depends(get_clock),
+) -> BookingResponse:
+    """Cancel a confirmed booking before the event starts."""
+    booking = booking_service.cancel_booking(current_user, booking_id)
+    return BookingResponse.from_booking(booking, clock.now())
