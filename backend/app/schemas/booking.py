@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from app.models.booking import BookingStatus
 
@@ -10,7 +10,7 @@ from app.models.booking import BookingStatus
 class BookRequest(BaseModel):
     """Request payload for booking tickets."""
 
-    tickets: int
+    tickets: StrictInt = Field(ge=1)
 
 
 class BookingResponse(BaseModel):
