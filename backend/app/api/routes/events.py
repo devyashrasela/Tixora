@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
@@ -33,6 +34,8 @@ def search_events(
     category: EventCategory | None = None,
     date_from: AwareDatetime | None = None,
     date_to: AwareDatetime | None = None,
+    min_price: Decimal | None = None,
+    max_price: Decimal | None = None,
     _user: User = Depends(get_current_user),
     event_service: EventService = Depends(get_event_service),
     clock: Clock = Depends(get_clock),
@@ -45,6 +48,8 @@ def search_events(
         category=category,
         date_from=date_from,
         date_to=date_to,
+        min_price=min_price,
+        max_price=max_price,
     )
     return [EventResponse.from_event(event, now) for event in events]
 

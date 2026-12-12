@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import select
@@ -34,6 +35,8 @@ class EventRepository:
         category: EventCategory | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        min_price: Decimal | None = None,
+        max_price: Decimal | None = None,
     ) -> list[Event]:
         stmt = select(Event).where(Event.starts_at > now)
         if q is not None and q.strip():
@@ -46,6 +49,10 @@ class EventRepository:
             stmt = stmt.where(Event.starts_at >= date_from)
         if date_to is not None:
             stmt = stmt.where(Event.starts_at <= date_to)
+        if min_price is not None:
+            stmt = stmt.where(Event.ticket_price >= min_price)
+        if max_price is not None:
+            stmt = stmt.where(Event.ticket_price <= max_price)
         stmt = stmt.order_by(Event.starts_at.asc())
         return list(self._db.execute(stmt).scalars().all())
 
