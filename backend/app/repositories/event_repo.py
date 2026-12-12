@@ -17,7 +17,7 @@ class EventRepository:
         return self._db.execute(stmt).scalar_one_or_none()
 
     def list_upcoming(self, now: datetime) -> list[Event]:
-        stmt = select(Event).where(Event.starts_at > now)
+        stmt = select(Event).where(Event.starts_at > now).order_by(Event.starts_at.asc())
         return list(self._db.execute(stmt).scalars().all())
 
     def create(self, event: Event) -> Event:
