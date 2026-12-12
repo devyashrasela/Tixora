@@ -283,3 +283,24 @@ def test_admin_can_update_event_without_altering_seats(
     assert body["category"] == "sports"
     assert body["ticket_price"] == "125.00"
     assert body["seats_available"] == 42
+
+
+def test_non_admin_cannot_update_event(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event = event_factory(event_code="UPD-1")
+    response = client.put(
+        f"/api/events/{event.id}",
+        headers={"Authorization": f"Bearer {user_token}"},
+        json={
+            "event_code": "UPD-2",
+            "name": "Updated",
+            "venue": "New Venue",
+            "category": "sports",
+            "starts_at": _future_iso(20),
+            "ticket_price": "50.00",
+        },
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "FORBIDDEN"
