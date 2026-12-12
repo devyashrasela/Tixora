@@ -474,3 +474,22 @@ def test_add_seats_missing_event_returns_404(
 
     assert response.status_code == 404
     assert response.json()["code"] == "NOT_FOUND"
+
+
+@pytest.mark.parametrize("bad_seats", [2.5, "2", 2.0, True, 0, -1])
+def test_add_seats_rejects_invalid_counts(
+    client: TestClient,
+    admin_token: str,
+    event_factory: Callable[..., Event],
+    bad_seats: object,
+) -> None:
+    event = event_factory(event_code="ADD-BAD-1", seats_available=10)
+
+    response = client.post(
+        f"/api/events/{event.id}/add-seats",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={"seats": bad_seats},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
