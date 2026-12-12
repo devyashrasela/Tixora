@@ -202,3 +202,18 @@ def test_list_events_excludes_past_events(
     assert response.status_code == 200
     codes = [item["event_code"] for item in response.json()]
     assert codes == [future.event_code]
+
+
+def test_list_events_includes_sold_out_events(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    sold_out = event_factory(event_code="ZERO-1", seats_available=0)
+
+    response = client.get(
+        "/api/events",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    codes = [item["event_code"] for item in response.json()]
+    assert sold_out.event_code in codes
