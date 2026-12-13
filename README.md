@@ -157,10 +157,15 @@ npm run build
 
 ## Live Demo & Screenshots
 
-- **Frontend URL:** *(Add Vercel URL after deployment)*
-- **Backend URL:** *(Add Render URL after deployment)*
-- **Demo Admin Credentials:** *(Add demo credentials after configuring Render env vars)*
+- **Frontend URL:** https://tixora-dev.vercel.app/
+- **Backend URL:** https://tixora-hoe8.onrender.com/
+- **API health:** https://tixora-hoe8.onrender.com/health
+- **Admin login:** Use the `ADMIN_EMAIL` configured in Render. The password is stored only in Render environment variables and is not published here.
 - **Screenshots:** *(Add screenshots of Home, Ticket Stub Modal, My Bookings, and Admin Events)*
+
+### Deployment Data
+
+Render runs Alembic migrations and `python -m scripts.seed_admin` at startup. The seed script creates the configured admin account only; it does not add sample events or bookings. If either `ADMIN_EMAIL` or `ADMIN_PASSWORD` is missing, admin seeding is skipped. Sign in with the configured admin account and create events from **Manage events** to populate the app.
 
 ---
 
