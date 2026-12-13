@@ -75,6 +75,31 @@ describe("EventForm category", () => {
 });
 
 describe("EventForm initial seats", () => {
+  it("rejects an empty seat count", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(
+      <EventForm
+        isOpen
+        initialEvent={null}
+        onClose={vi.fn()}
+        onSave={onSave}
+      />
+    );
+    fillRequiredFields();
+    fireEvent.change(screen.getByLabelText("Initial seats"), {
+      target: { value: "" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Create event" }));
+
+    expect(
+      await screen.findByText(
+        "Seats must be a whole number between 0 and 2,147,483,647."
+      )
+    ).toBeInTheDocument();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
   it("allows the PostgreSQL INTEGER maximum", async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(
