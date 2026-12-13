@@ -58,6 +58,36 @@ def test_creating_event_with_a_custom_category_returns_201(
     assert response.json()["category"] == "workshop"
 
 
+def test_category_is_trimmed_and_lowercased_on_create_and_update(
+    client: TestClient, admin_token: str
+) -> None:
+    headers = {"Authorization": f"Bearer {admin_token}"}
+    payload = {
+        "event_code": "CATEGORY-NORMALIZATION",
+        "name": "Category Normalization",
+        "venue": "Bengaluru",
+        "category": "  Workshop ",
+        "starts_at": _future_iso(10),
+        "ticket_price": "99.99",
+        "seats_available": 200,
+    }
+
+    create_response = client.post("/api/events", headers=headers, json=payload)
+
+    assert create_response.status_code == 201
+    event_id = create_response.json()["id"]
+
+    update_response = client.put(
+        f"/api/events/{event_id}",
+        headers=headers,
+        json={**payload, "category": "  TECH TALK "},
+    )
+
+    assert update_response.status_code == 200
+    assert create_response.json()["category"] == "workshop"
+    assert update_response.json()["category"] == "tech talk"
+
+
 def test_non_admin_cannot_create_event(client: TestClient, user_token: str) -> None:
     response = client.post(
         "/api/events",
