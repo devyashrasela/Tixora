@@ -21,7 +21,15 @@ export default function HomePage() {
 
   const effectiveFilters = useMemo(
     () => ({ ...filters, q: debouncedQ }),
-    [filters, debouncedQ]
+    [
+      debouncedQ,
+      filters.category,
+      filters.venue,
+      filters.date_from,
+      filters.date_to,
+      filters.min_price,
+      filters.max_price,
+    ]
   );
 
   const { events, loading, slowNotice, error, reload } = useEvents(
