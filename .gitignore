@@ -1,6 +1,7 @@
 .agents/
 /skills-lock.json
 /Event Ticket Booking System Incubyte Assessment.pdf
+prompts/
 
 .env
 .env.*
