@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import EventForm from "../components/admin/EventForm.jsx";
 
 const categorySuggestions = [
@@ -72,4 +72,34 @@ describe("EventForm category", () => {
       expect(onSave).not.toHaveBeenCalled();
     }
   );
+});
+
+describe("EventForm initial seats", () => {
+  it("allows the PostgreSQL INTEGER maximum", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(
+      <EventForm
+        isOpen
+        initialEvent={null}
+        onClose={vi.fn()}
+        onSave={onSave}
+      />
+    );
+    fillRequiredFields();
+    fireEvent.change(screen.getByLabelText("Initial seats"), {
+      target: { value: "2147483647" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Create event" }));
+
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({ seats_available: 2147483647 })
+      )
+    );
+    expect(screen.getByLabelText("Initial seats")).toHaveAttribute(
+      "max",
+      "2147483647"
+    );
+  });
 });
