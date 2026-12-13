@@ -62,6 +62,28 @@ def test_booking_stores_total_price(
     assert response.json()["total_price"] == "79.98"
 
 
+def test_booking_total_price_exceeding_numeric_10_2_range_does_not_return_500(
+    client: TestClient,
+    user_token: str,
+    event_factory: Callable[..., Event],
+) -> None:
+    event = event_factory(
+        event_code="PRICE-OVERFLOW",
+        ticket_price=Decimal("99999999.99"),
+        seats_available=2,
+    )
+
+    with TestClient(client.app, raise_server_exceptions=False) as response_client:
+        response = response_client.post(
+            f"/api/events/{event.id}/book",
+            headers={"Authorization": f"Bearer {user_token}"},
+            json={"tickets": 2},
+        )
+
+    assert response.status_code == 201
+    assert response.json()["total_price"] == "199999999.98"
+
+
 def test_price_update_does_not_alter_existing_booking_total_price(
     client: TestClient,
     db_session: Session,
