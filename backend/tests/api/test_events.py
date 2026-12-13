@@ -589,7 +589,7 @@ def test_add_seats_rejects_invalid_counts(
     assert response.json()["code"] == "VALIDATION_ERROR"
 
 
-def test_add_seats_rejects_over_1_000_000(
+def test_add_seats_accepts_over_1_000_000(
     client: TestClient, admin_token: str, event_factory: Callable[..., Event]
 ) -> None:
     event = event_factory(event_code="ADD-CAP-1", seats_available=10)
@@ -599,6 +599,40 @@ def test_add_seats_rejects_over_1_000_000(
         headers={"Authorization": f"Bearer {admin_token}"},
         json={"seats": 1_000_001},
     )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 1_000_011
+
+
+def test_add_seats_count_above_2_147_483_647_returns_422_validation_error(
+    client: TestClient, admin_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event = event_factory(event_code="ADD-COUNT-OVERFLOW", seats_available=10)
+
+    response = client.post(
+        f"/api/events/{event.id}/add-seats",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={"seats": 2_147_483_648},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_add_seats_that_would_overflow_available_seats_returns_422_validation_error(
+    client: TestClient, admin_token: str, event_factory: Callable[..., Event]
+) -> None:
+    event = event_factory(
+        event_code="ADD-TOTAL-OVERFLOW",
+        seats_available=2_147_483_640,
+    )
+
+    with TestClient(client.app, raise_server_exceptions=False) as response_client:
+        response = response_client.post(
+            f"/api/events/{event.id}/add-seats",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            json={"seats": 8},
+        )
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
