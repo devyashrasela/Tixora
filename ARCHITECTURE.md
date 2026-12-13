@@ -227,7 +227,7 @@ erDiagram
   - `users.name`: 1–100 chars; `users.email`: valid email, max 255 chars, normalized (trimmed & lowercased); password: min 8 chars, max **72 UTF-8 bytes** (bcrypt limit).
   - `events.name`: 1–150 chars; `events.venue`: 1–200 chars; `events.event_code`: 2–32 chars, normalized uppercase, matching `^[A-Z0-9][A-Z0-9_-]{1,31}$`.
   - `events.ticket_price`: `Numeric(10, 2)` mapped to `decimal.Decimal` (never `float`); `CHECK (ticket_price >= 0)` (`0.00` allowed for free events).
-  - `events.seats_available` (on create) and `seats` (on `add-seats`): `StrictInt`, `>= 0` on create and `>= 1` on add-seats; no PDF-defined maximum.
+  - `events.seats_available` (on create) and `seats` (on `add-seats`): `StrictInt`; create accepts `0..2,147,483,647`, add-seats accepts `1..2,147,483,647`, and the resulting total must not exceed `2,147,483,647`. This upper bound is PostgreSQL `INTEGER` storage capacity, not a business cap.
   - `bookings.total_price`: `Numeric(10, 2)` with `CHECK (total_price >= 0)`.
 - **Foreign Keys & Indexes:**
   - `bookings.user_id` and `bookings.event_id` use `ON DELETE RESTRICT`.
@@ -281,7 +281,7 @@ All endpoints except `/health`, `/api/auth/register`, and `/api/auth/login` requ
       }
     }
     ```
-- **Add Seats (`POST /api/events/{id}/add-seats`):** Request `{ "seats": 50 }` (`StrictInt`, `>= 1`).
+- **Add Seats (`POST /api/events/{id}/add-seats`):** Request `{ "seats": 50 }` (`StrictInt`, `1..2,147,483,647`); the resulting `seats_available` must remain within the PostgreSQL `INTEGER` range.
 - **Search (`GET /api/events/search`):** Optional combinable query params: `q` (name `ILIKE`), `venue` (`ILIKE`), `category`, `date_from`, `date_to`, `min_price`, `max_price`.
   - `date_from` and `date_to` must be ISO-8601 strings **with timezone** (`Z` or offset) and are **inclusive** (`starts_at >= date_from`, `starts_at <= date_to`); naive datetimes or `date_from > date_to` return `422 VALIDATION_ERROR`.
   - `min_price > max_price` returns `422 VALIDATION_ERROR`.
@@ -299,7 +299,7 @@ All error responses (including Pydantic `RequestValidationError` overrides) retu
 
 | HTTP Status | `code` | Trigger |
 |---|---|---|
-| `422` | `VALIDATION_ERROR` | Invalid types (`2.5` or `"2"` tickets), password `< 8` chars or `> 72` bytes, invalid email, naive `date_from`/`date_to`, `min_price > max_price`, past `starts_at` on create/update, negative price/seats, invalid `event_code` format |
+| `422` | `VALIDATION_ERROR` | Invalid types (`2.5` or `"2"` tickets), password `< 8` chars or `> 72` bytes, invalid email, naive `date_from`/`date_to`, `min_price > max_price`, past `starts_at` on create/update, negative price/seats, invalid `event_code` format, create seats above `2,147,483,647`, or add-seats count/result above that database limit |
 | `401` | `NOT_AUTHENTICATED` | Missing, malformed, or expired/invalid JWT (via `HTTPBearer(auto_error=False)`) |
 | `401` | `INVALID_CREDENTIALS` | Wrong login email or password (identical error for both) |
 | `403` | `FORBIDDEN` | Non-admin hitting admin endpoint, or non-owner cancelling a booking |
@@ -491,7 +491,7 @@ For **every** behavior:
   - 5.2: `test: non-admin receives 403 FORBIDDEN on POST /api/events/{id}/add-seats` → `feat: protect add-seats with require_admin`
   - 5.3: `test: add-seats on missing event returns 404 NOT_FOUND` → `feat: raise NotFoundError on add-seats for missing event`
   - 5.4: `test: reject non-int, zero, or negative add-seats counts with 422 VALIDATION_ERROR` → `feat: enforce StrictInt >= 1 on AddSeatsRequest`
-  - 5.5: `test: reject zero or negative add-seats counts with 422 VALIDATION_ERROR` (covered by 5.4) — no extra maximum is imposed
+  - 5.5: `test: reject zero or negative add-seats counts with 422 VALIDATION_ERROR` (covered by 5.4) — no business maximum; only the PostgreSQL integer storage limit applies
   - 5.6: `test: >= 10 threads with barrier over multiple rounds booking last seats allow exact count and seats >= 0 (red run repeated 3x)` → `feat: switch booking seat decrement to atomic conditional UPDATE`
 - **Phase 6 (My Bookings, Cancellation & Cancel Concurrency):**
   - 6.1: `test: GET /api/bookings/me without token returns 401 NOT_AUTHENTICATED` → `feat: protect GET /api/bookings/me with get_current_user`
@@ -596,6 +596,7 @@ For **every** behavior:
 15. **`PUT /api/events/{id}` replaces all editable fields:** Enforces full-resource replacement semantics while excluding `seats_available`.
 16. **Idempotent `python -m scripts.seed_admin` in Render start command:** Runs on boot in Render so `tixora_prod` DB URL and production admin credentials live exclusively in the Render dashboard and never in local `.env` or agent commands.
 17. **Switched from Aurora glass to a District-style light theme:** Replaced dark aurora glassmorphism (`GlassCard`, `backdrop-blur`, Plus Jakarta Sans) with a white/lavender light UI (`Card`, `brand` `#5B2BE0`, Be Vietnam Pro + DynaPuff wordmark, INR formatting) matching `tixora-home-sample.html`.
+18. **Seat inventory has no business maximum:** `2,147,483,647` is the PostgreSQL `INTEGER` storage limit for an event's seat count, not a product-imposed cap; add-seats rejects any increment that would overflow it.
 
 ---
 
@@ -643,3 +644,4 @@ For **every** behavior:
 | 9 | **Normalization of `email` and `event_code`** | `email` trimmed & lowercased; `event_code` trimmed & uppercased (`^[A-Z0-9][A-Z0-9_-]{1,31}$`) before uniqueness checks. |
 | 10 | **Password policy & JWT TTL** | Password min 8 chars, max 72 UTF-8 bytes; JWT expires in 24h (`1440` min), no refresh endpoint. |
 | 11 | **`render.yaml` `rootDir`** | Root `render.yaml` uses `rootDir: backend`; edits outside `backend/` won't autodeploy backend on Render unless `buildFilter` is added. |
+| 12 | **Seat count upper bound** (PostgreSQL `INTEGER`) | The maximum `2,147,483,647` is a database storage limit, not a business cap; create counts and add-seats totals must remain within it. |

@@ -9,6 +9,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base
 
 
+MAX_POSTGRES_INTEGER = 2_147_483_647
+
+
 class Event(Base):
     """Scheduled event available for ticket booking."""
 

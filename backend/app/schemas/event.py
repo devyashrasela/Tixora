@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, field_validator
 
-from app.models.event import Event
+from app.models.event import MAX_POSTGRES_INTEGER, Event
 
 
 class EventEditableFields(BaseModel):
@@ -42,7 +42,7 @@ class EventEditableFields(BaseModel):
 class EventCreate(EventEditableFields):
     """Request payload for creating an event."""
 
-    seats_available: StrictInt = Field(ge=0, le=2_147_483_647)
+    seats_available: StrictInt = Field(ge=0, le=MAX_POSTGRES_INTEGER)
 
 
 class EventUpdate(EventEditableFields):
@@ -52,7 +52,7 @@ class EventUpdate(EventEditableFields):
 class AddSeatsRequest(BaseModel):
     """Request payload for adding seats to an event."""
 
-    seats: StrictInt = Field(ge=1, le=1_000_000)
+    seats: StrictInt = Field(ge=1, le=MAX_POSTGRES_INTEGER)
 
 
 class EventResponse(BaseModel):

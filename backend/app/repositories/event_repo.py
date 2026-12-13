@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app.models.event import Event
+from app.models.event import MAX_POSTGRES_INTEGER, Event
 
 
 class EventRepository:
@@ -69,7 +69,10 @@ class EventRepository:
     def add_seats(self, event_id: UUID, seats: int, now: datetime) -> Event | None:
         stmt = (
             update(Event)
-            .where(Event.id == event_id)
+            .where(
+                Event.id == event_id,
+                Event.seats_available <= MAX_POSTGRES_INTEGER - seats,
+            )
             .values(seats_available=Event.seats_available + seats, updated_at=now)
             .returning(Event)
         )

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
 from app.exceptions import ConflictError, DomainValidationError, NotFoundError
-from app.models.event import Event
+from app.models.event import MAX_POSTGRES_INTEGER, Event
 from app.repositories.booking_repo import BookingRepository
 from app.repositories.event_repo import EventRepository
 from app.schemas.event import EventCreate, EventUpdate
@@ -133,6 +133,10 @@ class EventService:
         """Atomically add seats to an event."""
         event = self._event_repo.add_seats(event_id, seats, self._clock.now())
         if event is None:
-            raise NotFoundError("Event not found", code="NOT_FOUND")
+            if self._event_repo.get_by_id(event_id) is None:
+                raise NotFoundError("Event not found", code="NOT_FOUND")
+            raise DomainValidationError(
+                f"Adding seats cannot exceed {MAX_POSTGRES_INTEGER}"
+            )
         self._db.commit()
         return event
