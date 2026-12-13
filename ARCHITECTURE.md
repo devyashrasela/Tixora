@@ -636,7 +636,7 @@ For **every** behavior:
 | 2 | **Primary key type** (PDF says "unique ID") | `UUID` (UUIDv4) for `users`, `events`, and `bookings` to prevent ID enumeration. |
 | 3 | **Sync vs Async SQLAlchemy** (`python-backend-expert` uses async; concurrency tests use threads) | Sync SQLAlchemy 2.x (`Session` + `psycopg`) for straightforward `TestClient` and multi-threaded concurrency tests. |
 | 4 | **Pagination** (not specified in PDF) | `GET /api/events`, `/search`, and `/bookings/me` return JSON arrays directly (unpaginated for kata scope). |
-| 5 | **Event categories** (PDF says "e.g., concert, conference, sports, theatre") | Free-form 1–50 character text in the MVP, without silently restricting categories to the examples. |
+| 5 | **Event categories** (PDF says "e.g., concert, conference, sports, theatre") | Free-form 1–50 character text in the MVP, trimmed and lowercased on create/update so frontend values remain lowercase; do not silently restrict categories to the examples. |
 | 6 | **Search scope** (`GET /api/events/search` past vs upcoming) | Returns upcoming events (`starts_at > now`) by default, consistent with `GET /api/events`. |
 | 7 | **Deleting events with only cancelled bookings** | Blocked with `409 EVENT_HAS_BOOKINGS` to preserve user booking history in `/api/bookings/me`. *(Production alternative: soft delete via `deleted_at`.)* |
 | 8 | **Admin visibility of past events** | `GET /api/events` returns upcoming events only, so `/account/admin` does not list past events in MVP. |

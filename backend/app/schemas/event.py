@@ -31,6 +31,13 @@ class EventEditableFields(BaseModel):
             return value.strip()
         return value
 
+    @field_validator("category", mode="before")
+    @classmethod
+    def _normalize_category(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
+
 
 class EventCreate(EventEditableFields):
     """Request payload for creating an event."""
