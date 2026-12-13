@@ -37,6 +37,27 @@ def test_admin_can_create_event(client: TestClient, admin_token: str) -> None:
     assert "id" in body
 
 
+def test_creating_event_with_a_custom_category_returns_201(
+    client: TestClient, admin_token: str
+) -> None:
+    response = client.post(
+        "/api/events",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={
+            "event_code": "WORKSHOP-2026",
+            "name": "Creative Workshop",
+            "venue": "Bengaluru",
+            "category": "workshop",
+            "starts_at": _future_iso(10),
+            "ticket_price": "99.99",
+            "seats_available": 200,
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["category"] == "workshop"
+
+
 def test_non_admin_cannot_create_event(client: TestClient, user_token: str) -> None:
     response = client.post(
         "/api/events",
@@ -80,7 +101,6 @@ def test_create_event_normalizes_event_code_uppercase(
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"category": "festival"},
         {"ticket_price": "-1.00"},
         {"event_code": "bad code!"},
         {"name": "   "},
