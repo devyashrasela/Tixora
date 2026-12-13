@@ -70,4 +70,50 @@ describe("AdminEventsPage", () => {
     expect(await screen.findByText("Event created.")).toBeInTheDocument();
     expect(fetchEvents).toHaveBeenCalledTimes(2);
   });
+
+  it("allows an admin to edit an event without changing its seat inventory", async () => {
+    const event = {
+      id: "event-1",
+      event_code: "WORKSHOP-2027",
+      name: "Creative workshop",
+      venue: "Bengaluru",
+      category: "conference",
+      starts_at: "2027-06-15T20:00:00Z",
+      ticket_price: "25.00",
+      seats_available: 85,
+      is_sold_out: false,
+    };
+    const fetchEvents = vi
+      .spyOn(eventsApi, "fetchUpcomingEvents")
+      .mockResolvedValue([event]);
+    const updateEvent = vi
+      .spyOn(eventsApi, "updateEvent")
+      .mockResolvedValue({ ...event, name: "Updated workshop" });
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <AdminEventsPage />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Edit Creative workshop" })
+    );
+    fireEvent.change(screen.getByLabelText("Event name"), {
+      target: { value: "Updated workshop" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() =>
+      expect(updateEvent).toHaveBeenCalledWith(
+        event.id,
+        expect.objectContaining({ name: "Updated workshop" })
+      )
+    );
+    expect(updateEvent.mock.calls[0][1]).not.toHaveProperty("seats_available");
+    expect(await screen.findByText("Event updated.")).toBeInTheDocument();
+    expect(fetchEvents).toHaveBeenCalledTimes(2);
+  });
 });
