@@ -183,6 +183,28 @@ def test_create_event_rejects_invalid_payloads(
     assert response.json()["code"] == "VALIDATION_ERROR"
 
 
+def test_ticket_price_above_99_999_999_99_returns_422_validation_error(
+    client: TestClient, admin_token: str
+) -> None:
+    with TestClient(client.app, raise_server_exceptions=False) as response_client:
+        response = response_client.post(
+            "/api/events",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            json={
+                "event_code": "PRICE-OVERFLOW",
+                "name": "Price Overflow",
+                "venue": "Bengaluru",
+                "category": "conference",
+                "starts_at": _future_iso(10),
+                "ticket_price": "100000000.00",
+                "seats_available": 10,
+            },
+        )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
+
+
 def test_create_event_accepts_seats_over_1_000_000(
     client: TestClient, admin_token: str
 ) -> None:
