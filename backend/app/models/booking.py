@@ -41,7 +41,7 @@ class Booking(Base):
         nullable=False,
     )
     tickets: Mapped[int] = mapped_column(Integer, nullable=False)
-    total_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    total_price: Mapped[Decimal] = mapped_column(Numeric(20, 2), nullable=False)
     booked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     status: Mapped[BookingStatus] = mapped_column(
         Enum(

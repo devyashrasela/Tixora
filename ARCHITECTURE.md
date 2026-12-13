@@ -215,7 +215,7 @@ erDiagram
         uuid user_id FK "ON DELETE RESTRICT"
         uuid event_id FK "ON DELETE RESTRICT"
         int tickets "CHECK >= 1"
-        numeric total_price "Numeric(10,2) CHECK >= 0"
+        numeric total_price "Numeric(20,2) CHECK >= 0"
         timestamptz booked_at
         enum status "confirmed | cancelled"
         timestamptz cancelled_at "nullable"
@@ -228,7 +228,7 @@ erDiagram
   - `events.name`: 1–150 chars; `events.venue`: 1–200 chars; `events.event_code`: 2–32 chars, normalized uppercase, matching `^[A-Z0-9][A-Z0-9_-]{1,31}$`.
   - `events.ticket_price`: `Numeric(10, 2)` mapped to `decimal.Decimal` (never `float`); range `0..99,999,999.99`, with higher values rejected as `422 VALIDATION_ERROR` before reaching PostgreSQL.
   - `events.seats_available` (on create) and `seats` (on `add-seats`): `StrictInt`; create accepts `0..2,147,483,647`, add-seats accepts `1..2,147,483,647`, and the resulting total must not exceed `2,147,483,647`. This upper bound is PostgreSQL `INTEGER` storage capacity, not a business cap.
-  - `bookings.total_price`: `Numeric(10, 2)` with `CHECK (total_price >= 0)`.
+  - `bookings.total_price`: `Numeric(20, 2)` with `CHECK (total_price >= 0)` to hold valid ticket-price products without overflowing.
 - **Foreign Keys & Indexes:**
   - `bookings.user_id` and `bookings.event_id` use `ON DELETE RESTRICT`.
   - `events.event_code` (`UNIQUE` index), `events.starts_at` (B-tree index), `events.category` (B-tree index).
@@ -586,7 +586,7 @@ For **every** behavior:
 5. **Uniform error shape `{"detail", "code"}`:** Enables deterministic frontend error handling and clean test assertions.
 6. **Derived API flags (`has_started`, `is_sold_out`, `can_cancel` + nested event summary):** Keeps business-state derivation on the server and keeps React components dumb.
 7. **`GET /api/events` returns upcoming events sorted by `starts_at ASC`:** Matches user mental model for browsing upcoming events.
-8. **UTC `timestamptz` and `Numeric(10, 2)` / `Decimal`:** Eliminates timezone drift and floating-point rounding errors on money.
+8. **UTC `timestamptz` and `Decimal` money:** Event ticket prices use `Numeric(10, 2)` and booking totals use `Numeric(20, 2)`; this eliminates floating-point rounding and allows valid ticket-price products.
 9. **No event image URL field:** Frontend renders deterministic CSS gradients per category, avoiding broken external URLs and file-upload scope creep.
 10. **UUIDv4 primary keys & Sync SQLAlchemy (`psycopg`):** Prevents ID enumeration (`security-best-practices`) and allows clean `ThreadPoolExecutor` concurrency tests without async event-loop conflicts.
 11. **Staged concurrency (plain first, atomic after red test):** Phase 4 booking and Phase 6 cancel are implemented plainly first, then upgraded to atomic conditional `UPDATE`s only in Cycles `5.6` and `6.13` after a `threading.Barrier` concurrency test proves the race.
@@ -598,6 +598,7 @@ For **every** behavior:
 17. **Switched from Aurora glass to a District-style light theme:** Replaced dark aurora glassmorphism (`GlassCard`, `backdrop-blur`, Plus Jakarta Sans) with a white/lavender light UI (`Card`, `brand` `#5B2BE0`, Be Vietnam Pro + DynaPuff wordmark, INR formatting) matching `tixora-home-sample.html`.
 18. **Seat inventory has no business maximum:** `2,147,483,647` is the PostgreSQL `INTEGER` storage limit for an event's seat count, not a product-imposed cap; add-seats rejects any increment that would overflow it.
 19. **Ticket price validation mirrors `Numeric(10, 2)`:** The API accepts `0..99,999,999.99` and rejects larger values with `422 VALIDATION_ERROR` instead of allowing a database overflow to become a `500`.
+20. **Approved booking-total precision deviation:** `bookings.total_price` uses `Numeric(20, 2)` instead of `Numeric(10, 2)` so booking totals can exceed the per-ticket price range without overflowing; event ticket prices remain `Numeric(10, 2)`.
 
 ---
 

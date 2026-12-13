@@ -14,7 +14,7 @@
 - **Routes:** Parse/validate HTTP input, call service, return Pydantic response. Zero business logic, zero SQL.
 - **Services:** Own all business rules, transaction boundaries, and raise `AppError` subclasses. Never raise `HTTPException`.
 - **Repositories:** Concrete classes only (no ABCs). Encapsulate SQLAlchemy queries; `flush()`/`refresh()` only, never `commit()`.
-- **Money & Time:** Use `Numeric(10, 2)` / `Decimal` for money (never `float`). Use timezone-aware UTC `timestamptz` and one time mechanism—injectable `Clock` everywhere, including JWT expiry (never bare `datetime.now()` and no `freezegun`).
+- **Money & Time:** Use `Numeric(10, 2)` / `Decimal` for event ticket prices and `Numeric(20, 2)` / `Decimal` for booking totals (never `float`). Use timezone-aware UTC `timestamptz` and one time mechanism—injectable `Clock` everywhere, including JWT expiry (never bare `datetime.now()` and no `freezegun`).
 - **Concurrency:** Phase 4 booking and Phase 6 cancel are plain implementations on purpose. Introduce the atomic conditional `UPDATE` only in the cycles where the concurrency test is red (`5.6` booking, `6.13` cancel). Repeat each red run 3 times.
 - **Errors:** Always return `{"detail": "...", "code": "STABLE_CODE"}`.
 
