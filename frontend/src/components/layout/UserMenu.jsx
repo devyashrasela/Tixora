@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { User } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth.js";
-import { getInitial } from "../../utils/format.js";
 
 export default function UserMenu() {
   const { user, isAdmin, logout } = useAuth();
@@ -41,9 +41,12 @@ export default function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Account menu"
-        className="grid h-11 w-11 place-items-center rounded-full bg-ink font-bold text-white transition hover:opacity-90"
+        className="group grid h-11 w-11 place-items-center rounded-full border-2 border-ink/25 bg-white text-ink"
       >
-        {getInitial(user?.name, user?.email)}
+        <User
+          className="h-5 w-5 transition-[fill] group-hover:fill-current"
+          aria-hidden="true"
+        />
       </button>
 
       {open && (

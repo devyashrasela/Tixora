@@ -32,7 +32,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-ink/55 p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}

@@ -33,7 +33,7 @@ export default function SearchBar({ filters, onChange, onClear }) {
       <form
         role="search"
         onSubmit={(e) => e.preventDefault()}
-        className="flex h-11 items-center overflow-hidden rounded-full border border-line bg-white"
+        className="flex h-11 items-center overflow-hidden rounded-full border border-line bg-white focus-within:ring-2 focus-within:ring-brand"
       >
         <CategorySelect
           value={filters.category}

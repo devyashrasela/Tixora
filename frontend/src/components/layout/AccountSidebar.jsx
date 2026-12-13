@@ -1,8 +1,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { CalendarDays, LogOut, Ticket } from "lucide-react";
+import { CalendarDays, LogOut, Ticket, User } from "lucide-react";
 import Card from "../ui/Card.jsx";
 import { useAuth } from "../../hooks/useAuth.js";
-import { getInitial } from "../../utils/format.js";
 
 export default function AccountSidebar() {
   const { user, isAdmin, logout } = useAuth();
@@ -23,8 +22,8 @@ export default function AccountSidebar() {
   return (
     <Card as="aside" className="p-5">
       <div className="flex items-center gap-3 border-b border-line pb-4">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-base font-bold text-white">
-          {getInitial(user?.name, user?.email)}
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink/25 bg-white text-ink">
+          <User className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-ink">{user?.name}</p>

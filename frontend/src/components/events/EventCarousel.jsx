@@ -89,7 +89,7 @@ export default function EventCarousel({
                 {Array.from({ length: navState.pages }, (_, i) => (
                   <span
                     key={i}
-                    className={`h-2 rounded-full transition-all ${
+                    className={`h-2 rounded-full transition-[width,background-color] ${
                       i === navState.currentPage
                         ? "w-6 bg-ink"
                         : "w-2 bg-slate-300"

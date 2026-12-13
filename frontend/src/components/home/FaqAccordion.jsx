@@ -27,7 +27,7 @@ const SIMPLE_FAQS = [
 
 export default function FaqAccordion() {
   return (
-    <section id="h-faq" className="pt-4" aria-labelledby="h-faq-heading">
+    <section id="h-faq" className="scroll-mt-24 pt-4" aria-labelledby="h-faq-heading">
       <h2
         id="h-faq-heading"
         className="mb-6 text-3xl font-extrabold text-ink sm:text-4xl"
