@@ -116,4 +116,45 @@ describe("AdminEventsPage", () => {
     expect(await screen.findByText("Event updated.")).toBeInTheDocument();
     expect(fetchEvents).toHaveBeenCalledTimes(2);
   });
+
+  it("allows an admin to add seats to an event", async () => {
+    const event = {
+      id: "event-1",
+      event_code: "WORKSHOP-2027",
+      name: "Creative workshop",
+      venue: "Bengaluru",
+      category: "conference",
+      starts_at: "2027-06-15T20:00:00Z",
+      ticket_price: "25.00",
+      seats_available: 85,
+      is_sold_out: false,
+    };
+    const fetchEvents = vi
+      .spyOn(eventsApi, "fetchUpcomingEvents")
+      .mockResolvedValue([event]);
+    const addEventSeats = vi
+      .spyOn(eventsApi, "addEventSeats")
+      .mockResolvedValue({ ...event, seats_available: 110 });
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <AdminEventsPage />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Add seats to Creative workshop",
+      })
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Add seats" }));
+
+    await waitFor(() =>
+      expect(addEventSeats).toHaveBeenCalledWith(event.id, 25)
+    );
+    expect(await screen.findByText("Added 25 seats.")).toBeInTheDocument();
+    expect(fetchEvents).toHaveBeenCalledTimes(2);
+  });
 });
