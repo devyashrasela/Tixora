@@ -79,6 +79,22 @@ def test_search_by_category(
     assert [item["event_code"] for item in response.json()] == [match.event_code]
 
 
+def test_search_by_custom_category_case_insensitively(
+    client: TestClient, user_token: str, event_factory: Callable[..., Event]
+) -> None:
+    match = event_factory(event_code="CAT-CUSTOM", category="workshop")
+    event_factory(event_code="CAT-OTHER", category="lecture")
+
+    response = client.get(
+        "/api/events/search",
+        params={"category": "WoRkShOp"},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200
+    assert [item["event_code"] for item in response.json()] == [match.event_code]
+
+
 def test_search_by_inclusive_date_range(
     client: TestClient, user_token: str, event_factory: Callable[..., Event]
 ) -> None:
