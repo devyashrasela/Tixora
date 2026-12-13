@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.models.event import Event
@@ -44,7 +44,7 @@ class EventRepository:
         if venue is not None and venue.strip():
             stmt = stmt.where(Event.venue.ilike(f"%{venue.strip()}%"))
         if category is not None:
-            stmt = stmt.where(Event.category == category)
+            stmt = stmt.where(func.lower(Event.category) == category.strip().lower())
         if date_from is not None:
             stmt = stmt.where(Event.starts_at >= date_from)
         if date_to is not None:
