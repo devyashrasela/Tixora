@@ -1,3 +1,5 @@
+import { getAdditionalCategoryOptions } from "../../utils/eventStatus.js";
+
 const TABS = [
   { value: "", label: "All events" },
   { value: "concert", label: "Concerts" },
@@ -6,11 +8,17 @@ const TABS = [
   { value: "theatre", label: "Theatre" },
 ];
 
-export default function CategoryTabs({ activeCategory = "", onSelect }) {
+export default function CategoryTabs({
+  activeCategory = "",
+  onSelect,
+  events = [],
+}) {
+  const tabs = [...TABS, ...getAdditionalCategoryOptions(events)];
+
   return (
     <nav aria-label="Event categories" className="mx-auto max-w-7xl px-4 sm:px-6">
       <div className="scrollbar-none flex gap-8 overflow-x-auto">
-        {TABS.map((tab) => {
+        {tabs.map((tab) => {
           const isActive = activeCategory === tab.value;
           return (
             <button

@@ -5,7 +5,12 @@ import SearchBar from "../search/SearchBar.jsx";
 import CategoryTabs from "../search/CategoryTabs.jsx";
 import { useAuth } from "../../hooks/useAuth.js";
 
-export default function TopBar({ filters, onFiltersChange, onClearFilters }) {
+export default function TopBar({
+  filters,
+  onFiltersChange,
+  onClearFilters,
+  events = [],
+}) {
   const { isAuthenticated } = useAuth();
 
   return (
@@ -18,6 +23,7 @@ export default function TopBar({ filters, onFiltersChange, onClearFilters }) {
             filters={filters}
             onChange={onFiltersChange}
             onClear={onClearFilters}
+            events={events}
           />
         )}
 
@@ -28,6 +34,7 @@ export default function TopBar({ filters, onFiltersChange, onClearFilters }) {
         <CategoryTabs
           activeCategory={filters.category}
           onSelect={(category) => onFiltersChange({ ...filters, category })}
+          events={events}
         />
       )}
     </header>

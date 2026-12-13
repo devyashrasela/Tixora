@@ -106,6 +106,7 @@ export default function HomePage() {
         filters={filters}
         onFiltersChange={setFilters}
         onClearFilters={handleClearFilters}
+        events={events}
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-14 px-4 py-10 sm:px-6">

@@ -24,6 +24,25 @@ export function getCategoryLabel(category) {
   return match ? match.label : category;
 }
 
+export function getAdditionalCategoryOptions(events = []) {
+  const knownCategories = new Set(EVENT_CATEGORIES.map(({ value }) => value));
+  const extraCategories = new Set(
+    events
+      .map((event) => event?.category)
+      .filter(
+        (category) =>
+          typeof category === "string" &&
+          category.length > 0 &&
+          !knownCategories.has(category)
+      )
+  );
+
+  return [...extraCategories].map((value) => ({
+    value,
+    label: getCategoryLabel(value),
+  }));
+}
+
 export function getBookButtonState(event) {
   if (event?.has_started) {
     return { disabled: true, label: "Started" };

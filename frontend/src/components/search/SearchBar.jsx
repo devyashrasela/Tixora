@@ -3,7 +3,7 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import CategorySelect from "./CategorySelect.jsx";
 import FilterPopover from "./FilterPopover.jsx";
 
-export default function SearchBar({ filters, onChange, onClear }) {
+export default function SearchBar({ filters, onChange, onClear, events = [] }) {
   const [popoverOpen, setPopoverOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -38,6 +38,7 @@ export default function SearchBar({ filters, onChange, onClear }) {
         <CategorySelect
           value={filters.category}
           onChange={(category) => onChange({ ...filters, category })}
+          events={events}
         />
         <Search
           className="ml-3 h-5 w-5 shrink-0 text-brand"
