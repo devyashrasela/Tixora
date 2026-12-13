@@ -3,7 +3,11 @@ import Modal from "../ui/Modal.jsx";
 import Input from "../ui/Input.jsx";
 import Button from "../ui/Button.jsx";
 import { EVENT_CATEGORIES } from "../../utils/eventStatus.js";
-import { extractApiError, validateEventForm } from "../../utils/validators.js";
+import {
+  extractApiError,
+  MAX_POSTGRES_INTEGER,
+  validateEventForm,
+} from "../../utils/validators.js";
 
 function toLocalInputValue(isoString) {
   if (!isoString) return "";
@@ -174,8 +178,8 @@ export default function EventForm({ isOpen, initialEvent, onClose, onSave }) {
             id="evt-seats"
             label="Initial seats"
             type="number"
-            min="1"
-            max="1000000"
+            min="0"
+            max={MAX_POSTGRES_INTEGER}
             value={values.seats_available}
             onChange={(e) => update("seats_available", e.target.value)}
             error={fieldErrors.seats_available}

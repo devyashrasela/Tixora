@@ -1,4 +1,5 @@
 const EVENT_CODE_RE = /^[A-Z0-9][A-Z0-9_-]{1,31}$/;
+export const MAX_POSTGRES_INTEGER = 2_147_483_647;
 
 export function validateEventForm(values) {
   const errors = {};
@@ -26,8 +27,9 @@ export function validateEventForm(values) {
   }
   if (values.isCreate) {
     const seats = Number(values.seats_available);
-    if (!Number.isInteger(seats) || seats < 1 || seats > 1000000) {
-      errors.seats_available = "Seats must be a whole number between 1 and 1,000,000.";
+    if (!Number.isInteger(seats) || seats < 0 || seats > MAX_POSTGRES_INTEGER) {
+      errors.seats_available =
+        "Seats must be a whole number between 0 and 2,147,483,647.";
     }
   }
   return errors;
