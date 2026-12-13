@@ -42,7 +42,7 @@ class EventEditableFields(BaseModel):
 class EventCreate(EventEditableFields):
     """Request payload for creating an event."""
 
-    seats_available: StrictInt = Field(ge=0, le=1_000_000)
+    seats_available: StrictInt = Field(ge=0, le=2_147_483_647)
 
 
 class EventUpdate(EventEditableFields):
