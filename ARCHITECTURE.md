@@ -48,7 +48,7 @@ Because the assessment grades **engineering process as much as the final product
 | **Database** | PostgreSQL (Neon free plan: `tixora_prod`, `tixora_dev`, `tixora_test`) | Real relational ACID guarantees for concurrent seat booking; strictly satisfies "no in-memory/SQLite". |
 | **Auth** | PyJWT + `bcrypt` | Minimal, standard, zero-bloat JWT signing and salted password hashing. |
 | **Backend Tests** | `pytest`, `pytest-cov`, `httpx`/`TestClient` | Real-Postgres transaction-rollback tests + thread-based concurrency tests + deterministic time via injectable `Clock`. |
-| **Frontend** | React (JSX), Vite, Tailwind CSS, React Router, Axios, `lucide-react`, `qrcode.react` | Fast SPA build, utility-first Aurora glass design tokens, lightweight icons, and client-side QR rendering on ticket stubs. |
+| **Frontend** | React (JSX), Vite, Tailwind CSS, React Router, Axios, `lucide-react`, `qrcode.react` | Fast SPA build, District-style light design tokens, lightweight icons, and client-side QR rendering on ticket stubs. |
 | **Frontend Tests** | Vitest, React Testing Library, MSW | Fast DOM behavior tests with network-level API mocking. |
 | **CI / Hosting** | GitHub Actions; Render (backend), Vercel (frontend), Neon (DB) | Zero-cost demo deployment; GitHub Actions runs `pytest` against a real Postgres service container. Docker is **not** used in development. |
 
@@ -144,7 +144,7 @@ tixora/
         │   ├── useBookings.js
         │   └── useDebounce.js
         ├── components/
-        │   ├── ui/                  # GlassCard, Button, Input, Select, Modal, Badge, Spinner, Skeleton, Toast, EmptyState, ConfirmDialog
+        │   ├── ui/                  # Card, Button, Input, Select, Modal, Badge, Spinner, Skeleton, Toast, EmptyState, ConfirmDialog
         │   ├── layout/              # TopBar, Logo, UserMenu, AuthButton, Footer, AccountLayout, AccountSidebar, ProtectedRoute, AdminRoute
         │   ├── search/              # SearchBar, CategorySelect, FilterPopover
         │   ├── events/              # EventCarousel, EventCard, EventGrid, BookTicketsModal, TicketCounter, CategoryCover
@@ -512,7 +512,7 @@ For **every** behavior:
   - 7.2: `chore: add python -m scripts.seed_admin to Render start command`
 
 **Frontend Phases (Vitest + RTL + MSW, test-first for key components):**
-- **Phase F1:** Vite + Tailwind Aurora glass tokens, `GlassCard`, `client.js` (401 interceptor).
+- **Phase F1:** Vite + Tailwind District-style light tokens, `Card`, `client.js` (401 interceptor).
 - **Phase F2:** `AuthContext` + `LoginPage` + `RegisterPage` + `ProtectedRoute`/`AdminRoute`:
   - `test: ProtectedRoute and AdminRoute redirect unauthorized users` → `feat: implement route guards and AuthContext`
 - **Phase F3:** `TopBar`, `SearchBar`, `EventCarousel`, `EventCard`, `HomePage`:
@@ -621,7 +621,7 @@ For **every** behavior:
 
 - [ ] All 11 API endpoints + `/health` implemented via Red-Green-Refactor and passing against real Postgres.
 - [ ] Backend service coverage >= 90%; concurrency test passes under `ThreadPoolExecutor`.
-- [ ] All frontend routes, Aurora glass UI, mobile responsiveness, and Vitest/MSW tests passing.
+- [ ] All frontend routes, District-style light UI, mobile responsiveness, and Vitest/MSW tests passing.
 - [ ] GitHub Actions CI green on `main`.
 - [ ] `README.md` complete (setup, env vars, screenshots, test report, live URLs, admin credentials, design decisions, **My AI Usage**).
 - [ ] `prompts/` contains complete, unedited AI session exports.
