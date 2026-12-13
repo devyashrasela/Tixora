@@ -13,6 +13,10 @@ export function validateEventForm(values) {
   if (!(values.venue || "").trim()) {
     errors.venue = "Venue is required.";
   }
+  const category = (values.category || "").trim();
+  if (!category || [...category].length > 50) {
+    errors.category = "Category must be between 1 and 50 characters.";
+  }
   if (!values.starts_at) {
     errors.starts_at = "Start date and time are required.";
   }

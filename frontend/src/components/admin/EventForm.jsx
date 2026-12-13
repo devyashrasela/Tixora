@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Modal from "../ui/Modal.jsx";
 import Input from "../ui/Input.jsx";
-import Select from "../ui/Select.jsx";
 import Button from "../ui/Button.jsx";
 import { EVENT_CATEGORIES } from "../../utils/eventStatus.js";
 import { extractApiError, validateEventForm } from "../../utils/validators.js";
@@ -116,13 +115,19 @@ export default function EventForm({ isOpen, initialEvent, onClose, onSave }) {
             error={fieldErrors.event_code}
             placeholder="AURORA-26"
           />
-          <Select
+          <Input
             id="evt-category"
             label="Category"
+            list="event-category-suggestions"
             value={values.category}
             onChange={(e) => update("category", e.target.value)}
-            options={EVENT_CATEGORIES}
+            error={fieldErrors.category}
           />
+          <datalist id="event-category-suggestions">
+            {EVENT_CATEGORIES.map(({ value, label }) => (
+              <option key={value} value={value} label={label} />
+            ))}
+          </datalist>
         </div>
 
         <Input
