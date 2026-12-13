@@ -35,6 +35,33 @@ describe("SearchBar and FilterPopover", () => {
     );
   });
 
+  it("adds unique categories from loaded events to the category select", () => {
+    const events = [
+      { category: "workshop" },
+      { category: "conference" },
+      { category: "film" },
+      { category: "workshop" },
+    ];
+    render(
+      <SearchBar
+        filters={emptyFilters}
+        onChange={vi.fn()}
+        onClear={vi.fn()}
+        events={events}
+      />
+    );
+
+    expect(screen.getAllByRole("option").map((option) => option.value)).toEqual([
+      "",
+      "concert",
+      "conference",
+      "sports",
+      "theatre",
+      "workshop",
+      "film",
+    ]);
+  });
+
   it("opens filter popover and updates venue, date range, and price filters", () => {
     const onChange = vi.fn();
     const onClear = vi.fn();
@@ -81,5 +108,31 @@ describe("CategoryTabs", () => {
 
     const allTab = screen.getByRole("button", { name: "All events" });
     expect(allTab).toHaveAttribute("aria-current", "true");
+  });
+
+  it("shows unique extra categories found in loaded events", () => {
+    const events = [
+      { category: "workshop" },
+      { category: "conference" },
+      { category: "film" },
+      { category: "workshop" },
+    ];
+    render(
+      <CategoryTabs
+        activeCategory=""
+        onSelect={vi.fn()}
+        events={events}
+      />
+    );
+
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "All events",
+      "Concerts",
+      "Conferences",
+      "Sports",
+      "Theatre",
+      "workshop",
+      "film",
+    ]);
   });
 });
