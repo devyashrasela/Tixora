@@ -161,7 +161,22 @@ npm run build
 - **Backend URL:** https://tixora-hoe8.onrender.com/
 - **API health:** https://tixora-hoe8.onrender.com/health
 - **Admin login:** Use the `ADMIN_EMAIL` configured in Render. The password is stored only in Render environment variables and is not published here.
-- **Screenshots:** *(Add screenshots of Home, Ticket Stub Modal, My Bookings, and Admin Events)*
+
+### Screenshots
+
+#### Home - upcoming sample events
+
+![Home page showing the seeded upcoming events](./docs/screenshots/home-events.png)
+
+#### My bookings
+
+![My bookings page showing a confirmed event booking](./docs/screenshots/my-bookings.png)
+
+#### Admin events
+
+![Admin page managing the seeded sample events](./docs/screenshots/admin-events.png)
+
+_A Ticket Stub Modal screenshot is still to be added._
 
 ### Deployment Data
 
