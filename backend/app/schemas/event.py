@@ -13,7 +13,7 @@ class EventEditableFields(BaseModel):
     event_code: str = Field(pattern=r"^[A-Z0-9][A-Z0-9_-]{1,31}$")
     name: str = Field(min_length=1, max_length=150)
     venue: str = Field(min_length=1, max_length=200)
-    category: str
+    category: str = Field(min_length=1, max_length=50)
     starts_at: AwareDatetime
     ticket_price: Decimal = Field(ge=0)
 
