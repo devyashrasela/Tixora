@@ -132,7 +132,7 @@ npm run build
 ## Test Results & Coverage
 
 ### Backend (`pytest --cov=app --cov-report=term-missing`)
-- **118 passed** across unit, service, API, Alembic migration, and multi-threaded concurrency tests (12 threads × 3 rounds with `threading.Barrier` on real PostgreSQL).
+- **119 passed** across unit, service, API, Alembic migration, and multi-threaded concurrency tests (12 threads × 3 rounds with `threading.Barrier` on real PostgreSQL).
 - **97% total coverage** across `app/`; combined service coverage is **92.8%** (`booking_service.py`: 100%, `auth_service.py`: 91%, `event_service.py`: 89%).
 - The recorded backend validation used the existing Python 3.13.18 virtual environment; the project and CI target Python 3.12. Rerun after recreating the environment with Python 3.12.
 
@@ -165,7 +165,7 @@ npm run build
 
 ### Deployment Data
 
-Render runs Alembic migrations and `python -m scripts.seed_admin` at startup. The seed script creates the configured admin account only; it does not add sample events or bookings. If either `ADMIN_EMAIL` or `ADMIN_PASSWORD` is missing, admin seeding is skipped. Sign in with the configured admin account and create events from **Manage events** to populate the app.
+Render runs Alembic migrations and `python -m scripts.seed_admin` at startup. When both `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set, the script creates or reuses the configured admin account and creates four upcoming sample events across the concert, conference, sports, and theatre categories. Event seeding is idempotent: existing records with the sample event codes are left unchanged. No sample bookings are created. If either admin variable is missing, the script skips both admin and sample-event seeding.
 
 ---
 
