@@ -88,6 +88,29 @@ def test_category_is_trimmed_and_lowercased_on_create_and_update(
     assert update_response.json()["category"] == "tech talk"
 
 
+@pytest.mark.parametrize("category", ["", "   ", "x" * 51])
+def test_empty_whitespace_and_over_50_character_categories_are_rejected_with_422_validation_error(
+    client: TestClient, admin_token: str, category: str
+) -> None:
+    with TestClient(client.app, raise_server_exceptions=False) as response_client:
+        response = response_client.post(
+            "/api/events",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            json={
+                "event_code": "INVALID-CATEGORY",
+                "name": "Invalid Category",
+                "venue": "Bengaluru",
+                "category": category,
+                "starts_at": _future_iso(10),
+                "ticket_price": "99.99",
+                "seats_available": 200,
+            },
+        )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
+
+
 def test_non_admin_cannot_create_event(client: TestClient, user_token: str) -> None:
     response = client.post(
         "/api/events",
