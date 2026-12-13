@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import Modal from "../ui/Modal.jsx";
 import Input from "../ui/Input.jsx";
 import Button from "../ui/Button.jsx";
-import { extractApiError } from "../../utils/validators.js";
+import {
+  extractApiError,
+  MAX_POSTGRES_INTEGER,
+} from "../../utils/validators.js";
 
 export default function AddSeatsModal({ event, onClose, onConfirm }) {
   const [seats, setSeats] = useState("25");
@@ -16,12 +19,16 @@ export default function AddSeatsModal({ event, onClose, onConfirm }) {
 
   if (!event) return null;
 
+  const maxSeatsToAdd = MAX_POSTGRES_INTEGER - event.seats_available;
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     const count = Number(seats);
-    if (!Number.isInteger(count) || count < 1 || count > 1000000) {
-      setError("Enter a whole number between 1 and 1,000,000.");
+    if (!Number.isInteger(count) || count < 1 || count > maxSeatsToAdd) {
+      setError(
+        `Enter a whole number between 1 and ${maxSeatsToAdd.toLocaleString("en-IN")}.`
+      );
       return;
     }
     setSubmitting(true);
@@ -47,7 +54,7 @@ export default function AddSeatsModal({ event, onClose, onConfirm }) {
           label="Seats to add"
           type="number"
           min="1"
-          max="1000000"
+          max={maxSeatsToAdd}
           value={seats}
           onChange={(e) => setSeats(e.target.value)}
           error={error}
