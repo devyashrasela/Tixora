@@ -26,8 +26,14 @@ export function validateEventForm(values) {
     errors.ticket_price = "Ticket price must be 0 or greater.";
   }
   if (values.isCreate) {
-    const seats = Number(values.seats_available);
-    if (!Number.isInteger(seats) || seats < 0 || seats > MAX_POSTGRES_INTEGER) {
+    const seatsValue = String(values.seats_available ?? "").trim();
+    const seats = Number(seatsValue);
+    if (
+      !seatsValue ||
+      !Number.isInteger(seats) ||
+      seats < 0 ||
+      seats > MAX_POSTGRES_INTEGER
+    ) {
       errors.seats_available =
         "Seats must be a whole number between 0 and 2,147,483,647.";
     }
