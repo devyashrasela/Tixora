@@ -172,11 +172,13 @@ npm run build
 
 ![My bookings page showing a confirmed event booking](./docs/screenshots/my-bookings.png)
 
+#### Ticket stub
+
+![Ticket stub modal showing booking details and its QR code](./docs/screenshots/ticket-stub.png)
+
 #### Admin events
 
 ![Admin page managing the seeded sample events](./docs/screenshots/admin-events.png)
-
-_A Ticket Stub Modal screenshot is still to be added._
 
 ### Deployment Data
 
