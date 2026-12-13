@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, field_validator
 
-from app.models.event import MAX_POSTGRES_INTEGER, Event
+from app.models.event import MAX_POSTGRES_INTEGER, MAX_TICKET_PRICE, Event
 
 
 class EventEditableFields(BaseModel):
@@ -15,7 +15,7 @@ class EventEditableFields(BaseModel):
     venue: str = Field(min_length=1, max_length=200)
     category: str = Field(min_length=1, max_length=50)
     starts_at: AwareDatetime
-    ticket_price: Decimal = Field(ge=0)
+    ticket_price: Decimal = Field(ge=0, le=MAX_TICKET_PRICE)
 
     @field_validator("event_code", mode="before")
     @classmethod

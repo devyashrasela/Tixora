@@ -10,6 +10,7 @@ from app.models.base import Base
 
 
 MAX_POSTGRES_INTEGER = 2_147_483_647
+MAX_TICKET_PRICE = Decimal("99999999.99")
 
 
 class Event(Base):

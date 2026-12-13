@@ -226,7 +226,7 @@ erDiagram
 - **Validation Constraints:**
   - `users.name`: 1–100 chars; `users.email`: valid email, max 255 chars, normalized (trimmed & lowercased); password: min 8 chars, max **72 UTF-8 bytes** (bcrypt limit).
   - `events.name`: 1–150 chars; `events.venue`: 1–200 chars; `events.event_code`: 2–32 chars, normalized uppercase, matching `^[A-Z0-9][A-Z0-9_-]{1,31}$`.
-  - `events.ticket_price`: `Numeric(10, 2)` mapped to `decimal.Decimal` (never `float`); `CHECK (ticket_price >= 0)` (`0.00` allowed for free events).
+  - `events.ticket_price`: `Numeric(10, 2)` mapped to `decimal.Decimal` (never `float`); range `0..99,999,999.99`, with higher values rejected as `422 VALIDATION_ERROR` before reaching PostgreSQL.
   - `events.seats_available` (on create) and `seats` (on `add-seats`): `StrictInt`; create accepts `0..2,147,483,647`, add-seats accepts `1..2,147,483,647`, and the resulting total must not exceed `2,147,483,647`. This upper bound is PostgreSQL `INTEGER` storage capacity, not a business cap.
   - `bookings.total_price`: `Numeric(10, 2)` with `CHECK (total_price >= 0)`.
 - **Foreign Keys & Indexes:**
@@ -299,7 +299,7 @@ All error responses (including Pydantic `RequestValidationError` overrides) retu
 
 | HTTP Status | `code` | Trigger |
 |---|---|---|
-| `422` | `VALIDATION_ERROR` | Invalid types (`2.5` or `"2"` tickets), password `< 8` chars or `> 72` bytes, invalid email, naive `date_from`/`date_to`, `min_price > max_price`, past `starts_at` on create/update, negative price/seats, invalid `event_code` format, create seats above `2,147,483,647`, or add-seats count/result above that database limit |
+| `422` | `VALIDATION_ERROR` | Invalid types (`2.5` or `"2"` tickets), password `< 8` chars or `> 72` bytes, invalid email, naive `date_from`/`date_to`, `min_price > max_price`, past `starts_at` on create/update, negative price/seats, ticket price above `99,999,999.99`, invalid `event_code` format, create seats above `2,147,483,647`, or add-seats count/result above that database limit |
 | `401` | `NOT_AUTHENTICATED` | Missing, malformed, or expired/invalid JWT (via `HTTPBearer(auto_error=False)`) |
 | `401` | `INVALID_CREDENTIALS` | Wrong login email or password (identical error for both) |
 | `403` | `FORBIDDEN` | Non-admin hitting admin endpoint, or non-owner cancelling a booking |
@@ -597,6 +597,7 @@ For **every** behavior:
 16. **Idempotent `python -m scripts.seed_admin` in Render start command:** Runs on boot in Render so `tixora_prod` DB URL and production admin credentials live exclusively in the Render dashboard and never in local `.env` or agent commands.
 17. **Switched from Aurora glass to a District-style light theme:** Replaced dark aurora glassmorphism (`GlassCard`, `backdrop-blur`, Plus Jakarta Sans) with a white/lavender light UI (`Card`, `brand` `#5B2BE0`, Be Vietnam Pro + DynaPuff wordmark, INR formatting) matching `tixora-home-sample.html`.
 18. **Seat inventory has no business maximum:** `2,147,483,647` is the PostgreSQL `INTEGER` storage limit for an event's seat count, not a product-imposed cap; add-seats rejects any increment that would overflow it.
+19. **Ticket price validation mirrors `Numeric(10, 2)`:** The API accepts `0..99,999,999.99` and rejects larger values with `422 VALIDATION_ERROR` instead of allowing a database overflow to become a `500`.
 
 ---
 
