@@ -13,7 +13,6 @@ from app.api.deps import (
     require_admin,
 )
 from app.core.clock import Clock
-from app.models.event import EventCategory
 from app.models.user import User
 from app.schemas.booking import BookRequest, BookingResponse
 from app.schemas.event import AddSeatsRequest, EventCreate, EventResponse, EventUpdate
@@ -39,7 +38,7 @@ def list_events(
 def search_events(
     q: str | None = None,
     venue: str | None = None,
-    category: EventCategory | None = None,
+    category: str | None = None,
     date_from: AwareDatetime | None = None,
     date_to: AwareDatetime | None = None,
     min_price: Decimal | None = None,

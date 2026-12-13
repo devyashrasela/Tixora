@@ -15,7 +15,7 @@ from app.core.database import build_engine
 from app.core.security import hash_password
 from app.exceptions import ConflictError
 from app.models.booking import Booking, BookingStatus
-from app.models.event import Event, EventCategory
+from app.models.event import Event
 from app.models.user import User, UserRole
 from app.repositories.booking_repo import BookingRepository
 from app.repositories.event_repo import EventRepository
@@ -53,7 +53,7 @@ def test_concurrent_cancel_restores_seats_once(round_idx: int) -> None:
             event_code=f"CRACE-{round_idx}-{uuid.uuid4().hex[:6]}".upper(),
             name="Concurrent Cancel Event",
             venue="Arena",
-            category=EventCategory.CONCERT,
+            category="concert",
             starts_at=now + timedelta(days=3),
             ticket_price=Decimal("50.00"),
             seats_available=initial_seats,

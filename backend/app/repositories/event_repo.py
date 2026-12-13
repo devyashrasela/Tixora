@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.models.event import Event, EventCategory
+from app.models.event import Event
 
 
 class EventRepository:
@@ -32,7 +32,7 @@ class EventRepository:
         now: datetime,
         q: str | None = None,
         venue: str | None = None,
-        category: EventCategory | None = None,
+        category: str | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
         min_price: Decimal | None = None,

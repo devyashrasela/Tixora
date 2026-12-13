@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, field_validator
 
-from app.models.event import Event, EventCategory
+from app.models.event import Event
 
 
 class EventEditableFields(BaseModel):
@@ -13,7 +13,7 @@ class EventEditableFields(BaseModel):
     event_code: str = Field(pattern=r"^[A-Z0-9][A-Z0-9_-]{1,31}$")
     name: str = Field(min_length=1, max_length=150)
     venue: str = Field(min_length=1, max_length=200)
-    category: EventCategory
+    category: str
     starts_at: AwareDatetime
     ticket_price: Decimal = Field(ge=0)
 
@@ -57,7 +57,7 @@ class EventResponse(BaseModel):
     event_code: str
     name: str
     venue: str
-    category: EventCategory
+    category: str
     starts_at: datetime
     ticket_price: Decimal
     seats_available: int

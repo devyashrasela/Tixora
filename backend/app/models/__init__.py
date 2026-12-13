@@ -1,6 +1,6 @@
 from app.models.base import Base
 from app.models.booking import Booking, BookingStatus
-from app.models.event import Event, EventCategory
+from app.models.event import Event
 from app.models.user import User, UserRole
 
 __all__ = [
@@ -8,7 +8,6 @@ __all__ = [
     "Booking",
     "BookingStatus",
     "Event",
-    "EventCategory",
     "User",
     "UserRole",
 ]

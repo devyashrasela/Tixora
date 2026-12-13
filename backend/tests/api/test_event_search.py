@@ -5,7 +5,7 @@ from decimal import Decimal
 from fastapi.testclient import TestClient
 import pytest
 
-from app.models.event import Event, EventCategory
+from app.models.event import Event
 
 
 def test_search_events_requires_auth(client: TestClient) -> None:
@@ -66,8 +66,8 @@ def test_search_by_venue(
 def test_search_by_category(
     client: TestClient, user_token: str, event_factory: Callable[..., Event]
 ) -> None:
-    match = event_factory(event_code="CAT-1", category=EventCategory.SPORTS)
-    event_factory(event_code="CAT-2", category=EventCategory.THEATRE)
+    match = event_factory(event_code="CAT-1", category="sports")
+    event_factory(event_code="CAT-2", category="theatre")
 
     response = client.get(
         "/api/events/search",
@@ -166,7 +166,7 @@ def test_search_with_combined_filters(
         event_code="COMB-1",
         name="Rock Concert",
         venue="Stadium",
-        category=EventCategory.CONCERT,
+        category="concert",
         starts_at=now + timedelta(days=3),
         ticket_price=Decimal("75.00"),
     )
@@ -174,7 +174,7 @@ def test_search_with_combined_filters(
         event_code="COMB-2",
         name="Rock Concert",
         venue="Club",
-        category=EventCategory.CONCERT,
+        category="concert",
         starts_at=now + timedelta(days=3),
         ticket_price=Decimal("75.00"),
     )
@@ -182,7 +182,7 @@ def test_search_with_combined_filters(
         event_code="COMB-3",
         name="Rock Concert",
         venue="Stadium",
-        category=EventCategory.CONCERT,
+        category="concert",
         starts_at=now + timedelta(days=3),
         ticket_price=Decimal("200.00"),
     )

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
 from app.exceptions import ConflictError, DomainValidationError, NotFoundError
-from app.models.event import Event, EventCategory
+from app.models.event import Event
 from app.repositories.booking_repo import BookingRepository
 from app.repositories.event_repo import EventRepository
 from app.schemas.event import EventCreate, EventUpdate
@@ -64,7 +64,7 @@ class EventService:
         *,
         q: str | None = None,
         venue: str | None = None,
-        category: EventCategory | None = None,
+        category: str | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
         min_price: Decimal | None = None,

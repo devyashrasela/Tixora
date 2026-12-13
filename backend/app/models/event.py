@@ -1,20 +1,12 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, Integer, Numeric, String
+from sqlalchemy import CheckConstraint, DateTime, Integer, Numeric, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
-
-
-class EventCategory(StrEnum):
-    CONCERT = "concert"
-    CONFERENCE = "conference"
-    SPORTS = "sports"
-    THEATRE = "theatre"
 
 
 class Event(Base):
@@ -32,15 +24,7 @@ class Event(Base):
     event_code: Mapped[str] = mapped_column(String(32), unique=True, index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(150), nullable=False)
     venue: Mapped[str] = mapped_column(String(200), nullable=False)
-    category: Mapped[EventCategory] = mapped_column(
-        Enum(
-            EventCategory,
-            name="event_category",
-            values_callable=lambda enum_cls: [e.value for e in enum_cls],
-        ),
-        index=True,
-        nullable=False,
-    )
+    category: Mapped[str] = mapped_column(String(50), index=True, nullable=False)
     starts_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), index=True, nullable=False
     )

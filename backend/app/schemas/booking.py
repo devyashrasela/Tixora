@@ -5,7 +5,6 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from app.models.booking import Booking, BookingStatus
-from app.models.event import EventCategory
 
 
 class BookRequest(BaseModel):
@@ -23,7 +22,7 @@ class EventSummary(BaseModel):
     event_code: str
     name: str
     venue: str
-    category: EventCategory
+    category: str
     starts_at: datetime
 
 

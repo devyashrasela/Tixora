@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import assert_test_database_url, get_settings, normalize_database_url
 from app.core.security import create_access_token, hash_password
-from app.models.event import Event, EventCategory
+from app.models.event import Event
 from app.models.user import User, UserRole
 
 load_dotenv()
@@ -133,7 +133,7 @@ def event_factory(db_session: Session) -> Callable[..., Event]:
         event_code: str | None = None,
         name: str = "Sample Event",
         venue: str = "Main Hall",
-        category: EventCategory = EventCategory.CONCERT,
+        category: str = "concert",
         starts_at: datetime | None = None,
         ticket_price: Decimal = Decimal("50.00"),
         seats_available: int = 100,
